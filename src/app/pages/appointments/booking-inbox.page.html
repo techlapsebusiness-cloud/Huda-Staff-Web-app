@@ -1,0 +1,75 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/appointments"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Online booking inbox</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="load($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-grid>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="12" size-lg="10">
+        @if (loading) {
+          <ion-list>
+            @for (i of [1, 2, 3]; track i) {
+              <ion-item>
+                <ion-label>
+                  <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
+                  <ion-skeleton-text animated style="width: 30%"></ion-skeleton-text>
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        } @else if (bookings.length === 0) {
+          <ion-card>
+            <ion-card-content class="ion-text-center">
+              No unconfirmed online bookings. New bookings appear here automatically.
+            </ion-card-content>
+          </ion-card>
+        } @else {
+          <ion-list>
+            @for (b of bookings; track b.id) {
+              <ion-item>
+                <ion-icon slot="start" name="globe-outline" color="tertiary"></ion-icon>
+                <ion-label>
+                  <h2>{{ b.patientName }}</h2>
+                  <p>{{ b.date }} {{ b.startTime }} · #{{ b.tokenNumber }} · {{ b.doctorName }}</p>
+                  <p>{{ b.reason }}</p>
+                </ion-label>
+                <ion-button
+                  slot="end"
+                  (click)="confirm(b)"
+                  [disabled]="confirming[b.id]"
+                >
+                  <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+                  Confirm
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+        }
+
+        @if (qrFor && qrValue) {
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Check-in QR</ion-card-title>
+              <ion-card-subtitle>
+                Share with the patient — scanning it at the desk checks them in.
+              </ion-card-subtitle>
+            </ion-card-header>
+            <ion-card-content class="ion-text-center">
+              <qrcode [qrdata]="qrValue" [width]="220" errorCorrectionLevel="M"></qrcode>
+              <ion-button fill="clear" (click)="closeQr()">Close</ion-button>
+            </ion-card-content>
+          </ion-card>
+        }
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

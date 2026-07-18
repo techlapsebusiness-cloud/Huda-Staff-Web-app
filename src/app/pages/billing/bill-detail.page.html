@@ -1,0 +1,164 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/billing"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      @if (bill?.billNumber) {
+        Bill #{{ bill?.billNumber }}
+      } @else {
+        Bill
+      }
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (loading) {
+    <ion-grid>
+      <ion-row class="ion-justify-content-center">
+        <ion-col size="12" size-md="8">
+          <ion-card>
+            <ion-card-content>
+              <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+              <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  } @else if (bill) {
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12" size-lg="7">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-subtitle>
+                {{ bill.status.replace('_', ' ') }}
+                @if (bill.status === 'issued') {
+                  · {{ bill.paymentStatus ?? 'unpaid' }}
+                }
+              </ion-card-subtitle>
+              <ion-card-title>{{ bill.patientName || 'Unknown patient' }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>
+                {{ bill.appointmentWorkDate }}
+                @if (bill.appointmentToken) {
+                  · Token #{{ bill.appointmentToken }}
+                }
+                · {{ bill.doctorName }}
+              </p>
+              <ion-list>
+                @for (li of bill.lineItems; track $index) {
+                  <ion-item>
+                    <ion-label>
+                      <h3>{{ li.description }}</h3>
+                      <p>{{ li.quantity }} × {{ rupees(li.unitPricePaise) }}</p>
+                    </ion-label>
+                    <ion-note slot="end">{{ rupees(li.amountPaise) }}</ion-note>
+                  </ion-item>
+                }
+                <ion-item>
+                  <ion-label>Subtotal</ion-label>
+                  <ion-note slot="end">{{ rupees(bill.subtotalPaise) }}</ion-note>
+                </ion-item>
+                @if (bill.cgstPaise || bill.sgstPaise) {
+                  <ion-item>
+                    <ion-label>CGST + SGST</ion-label>
+                    <ion-note slot="end">{{ rupees(bill.cgstPaise + bill.sgstPaise) }}</ion-note>
+                  </ion-item>
+                }
+                @if (bill.igstPaise) {
+                  <ion-item>
+                    <ion-label>IGST</ion-label>
+                    <ion-note slot="end">{{ rupees(bill.igstPaise) }}</ion-note>
+                  </ion-item>
+                }
+                @if (bill.roundOffPaise) {
+                  <ion-item>
+                    <ion-label>Round off</ion-label>
+                    <ion-note slot="end">{{ rupees(bill.roundOffPaise) }}</ion-note>
+                  </ion-item>
+                }
+                <ion-item>
+                  <ion-label><strong>Grand total</strong></ion-label>
+                  <ion-note slot="end"><strong>{{ rupees(bill.grandTotalPaise) }}</strong></ion-note>
+                </ion-item>
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+
+        <ion-col size="12" size-lg="5">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Actions</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              @if (bill.status === 'pending_review') {
+                <ion-button expand="block" (click)="approveAndIssue()" [disabled]="acting">
+                  <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+                  Approve &amp; issue
+                </ion-button>
+              }
+              @if (bill.status === 'issued' && remainingPaise > 0 && canRecordPayments) {
+                <ion-button expand="block" (click)="recordPayment()">
+                  <ion-icon slot="start" name="cash-outline"></ion-icon>
+                  Record payment ({{ rupees(remainingPaise) }} due)
+                </ion-button>
+              }
+              @if (bill.status === 'issued' && remainingPaise === 0) {
+                <ion-chip color="success">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon>
+                  <ion-label>Fully paid</ion-label>
+                </ion-chip>
+              }
+              @if (bill.status !== 'void') {
+                <ion-button expand="block" fill="outline" color="danger" (click)="voidBill()">
+                  <ion-icon slot="start" name="trash-outline"></ion-icon>
+                  Void bill
+                </ion-button>
+              }
+              @if (bill.pdf?.fileUrl; as pdfUrl) {
+                <ion-button expand="block" fill="clear" [href]="pdfUrl" target="_blank">
+                  <ion-icon slot="start" name="document-outline"></ion-icon>
+                  Open PDF
+                </ion-button>
+              }
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card>
+            <ion-card-header>
+              <ion-card-title>Payments</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              @if (payments.length === 0) {
+                <ion-note>No payments recorded yet.</ion-note>
+              } @else {
+                <ion-list>
+                  @for (p of payments; track p.id) {
+                    <ion-item>
+                      <ion-icon
+                        slot="start"
+                        [name]="p.method === 'cash' ? 'cash-outline' : 'card-outline'"
+                      ></ion-icon>
+                      <ion-label>
+                        <h3>{{ p.method.toUpperCase() }} · {{ p.paidDate }}</h3>
+                        @if (p.reference) {
+                          <p>Ref: {{ p.reference }}</p>
+                        }
+                      </ion-label>
+                      <ion-note slot="end">{{ rupees(p.amountPaise) }}</ion-note>
+                    </ion-item>
+                  }
+                </ion-list>
+              }
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  }
+</ion-content>

@@ -1,0 +1,85 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="12" size-md="8" size-lg="6">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Clinic</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-list>
+              <ion-item>
+                <ion-label>Name</ion-label>
+                <ion-note slot="end">{{ clinic?.name || '—' }}</ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label>Clinic ID</ion-label>
+                <ion-note slot="end">{{ clinic?.slug || '—' }}</ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label>Phone</ion-label>
+                <ion-note slot="end">{{ clinic?.phone || '—' }}</ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label>Timezone</ion-label>
+                <ion-note slot="end">{{ clinic?.timezone || '—' }}</ion-note>
+              </ion-item>
+            </ion-list>
+            <ion-note>
+              Clinic details are managed by the clinic admin in the main dashboard.
+            </ion-note>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Signed in as</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-list>
+              <ion-item>
+                <ion-label>Name</ion-label>
+                <ion-note slot="end">{{ user?.name || '—' }}</ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label>Role</ion-label>
+                <ion-note slot="end">{{ membership?.role || '—' }}</ion-note>
+              </ion-item>
+            </ion-list>
+            <ion-button expand="block" color="danger" fill="outline" (click)="logout()">
+              <ion-icon slot="start" name="log-out-outline"></ion-icon>
+              Logout
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>About</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-list>
+              <ion-item>
+                <ion-label>App version</ion-label>
+                <ion-note slot="end">{{ appVersion }}</ion-note>
+              </ion-item>
+              <ion-item>
+                <ion-label>API</ion-label>
+                <ion-note slot="end">{{ apiBaseUrl }}</ion-note>
+              </ion-item>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

@@ -1,0 +1,88 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Patients</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openRegister()">
+        <ion-icon slot="start" name="person-add-outline"></ion-icon>
+        Register
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        <ion-col size="12" size-md="8">
+          <ion-searchbar
+            placeholder="Search name or phone"
+            debounce="350"
+            (ionInput)="onSearch($any($event))"
+          ></ion-searchbar>
+        </ion-col>
+        <ion-col size="12" size-md="4">
+          <ion-segment [(ngModel)]="status" (ionChange)="load(true)">
+            <ion-segment-button value="">
+              <ion-label>All</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="Active">
+              <ion-label>Active</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="Inactive">
+              <ion-label>Inactive</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row class="ion-justify-content-center">
+      <ion-col size="12" size-lg="10">
+        @if (loading && patients.length === 0) {
+          <ion-list>
+            @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+              <ion-item>
+                <ion-label>
+                  <ion-skeleton-text animated style="width: 40%"></ion-skeleton-text>
+                  <ion-skeleton-text animated style="width: 25%"></ion-skeleton-text>
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+        } @else if (patients.length === 0) {
+          <ion-card>
+            <ion-card-content class="ion-text-center">
+              No patients found.
+              <ion-button fill="clear" (click)="openRegister()">Register the first one</ion-button>
+            </ion-card-content>
+          </ion-card>
+        } @else {
+          <ion-list>
+            @for (p of patients; track p.id) {
+              <ion-item [routerLink]="['/patients', p.id]" button detail>
+                <ion-label>
+                  <h2>{{ p.name }}</h2>
+                  <p>{{ p.phone }} · {{ p.age }} y · {{ p.gender }}</p>
+                </ion-label>
+                <ion-chip slot="end" [color]="p.status === 'Active' ? 'success' : 'medium'">
+                  {{ p.status }}
+                </ion-chip>
+              </ion-item>
+            }
+          </ion-list>
+          @if (meta) {
+            <ion-note class="ion-padding">{{ patients.length }} of {{ meta.total }}</ion-note>
+          }
+        }
+        <ion-infinite-scroll (ionInfinite)="loadMore($any($event))">
+          <ion-infinite-scroll-content></ion-infinite-scroll-content>
+        </ion-infinite-scroll>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

@@ -1,0 +1,7 @@
+{
+  "name": "staff_panel",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

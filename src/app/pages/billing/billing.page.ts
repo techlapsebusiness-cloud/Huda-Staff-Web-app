@@ -6,12 +6,29 @@ import { IonicModule, ToastController } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Bill, ListMeta } from '../../core/models';
+import {
+  HudaAvatarComponent,
+  HudaBadgeComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+  hudaStatusBadge,
+} from '../../shared/ui';
 
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonicModule,
+    RouterModule,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaAvatarComponent,
+    HudaBadgeComponent,
+  ],
   templateUrl: './billing.page.html',
+  styleUrls: ['./billing.page.scss'],
 })
 export class BillingPage implements OnInit {
   bills: Bill[] = [];
@@ -82,5 +99,11 @@ export class BillingPage implements OnInit {
   statusLabel(bill: Bill): string {
     if (bill.status !== 'issued') return bill.status.replace('_', ' ');
     return `issued · ${bill.paymentStatus ?? 'unpaid'}`;
+  }
+
+  badge(bill: Bill) {
+    if (bill.status === 'void') return hudaStatusBadge('void');
+    if (bill.status === 'pending_review') return hudaStatusBadge('pending-review');
+    return hudaStatusBadge(bill.paymentStatus ?? 'unpaid');
   }
 }

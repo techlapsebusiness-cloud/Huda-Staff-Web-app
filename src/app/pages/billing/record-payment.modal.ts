@@ -56,10 +56,10 @@ import { Bill } from '../../core/models';
                 ></ion-input>
               </ion-item>
             </ion-list>
-            <ion-button expand="block" class="ion-margin-top" [disabled]="saving || !valid()" (click)="save()">
+            <ion-button expand="block" class="huda-btn-primary ion-margin-top" [disabled]="saving || !valid()" (click)="save()">
               Record {{ method }} payment
             </ion-button>
-            <ion-button expand="block" fill="outline" disabled>
+            <ion-button expand="block" class="huda-btn-ghost" disabled>
               <ion-icon slot="start" name="link-outline"></ion-icon>
               Send payment link (coming soon)
             </ion-button>

@@ -6,12 +6,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { DayCloseSummary } from '../../core/models';
+import { HudaPageHeaderComponent } from '../../shared/ui';
 
 @Component({
   selector: 'app-day-close',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [CommonModule, FormsModule, IonicModule, HudaPageHeaderComponent],
   templateUrl: './day-close.page.html',
+  styleUrls: ['./day-close.page.scss'],
 })
 export class DayClosePage implements OnInit {
   date = new Date().toISOString().slice(0, 10);

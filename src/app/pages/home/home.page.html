@@ -1,134 +1,109 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Home</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content>
+<ion-content class="huda-page">
   <ion-refresher slot="fixed" (ionRefresh)="load($any($event))">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  @if (loading) {
-    <ion-grid>
-      <ion-row>
-        @for (i of [1, 2, 3, 4]; track i) {
-          <ion-col size="12" size-md="6" size-lg="3">
-            <ion-card>
-              <ion-card-content>
-                <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
-                <ion-skeleton-text animated style="width: 30%"></ion-skeleton-text>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        }
-      </ion-row>
-    </ion-grid>
-  } @else if (error) {
-    <ion-grid>
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-md="6">
-          <ion-card>
-            <ion-card-content>{{ error }}</ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  } @else if (summary) {
-    <ion-grid>
-      <ion-row>
-        <ion-col size="12" size-md="6" size-lg="3">
-          <ion-card routerLink="/appointments" button>
-            <ion-card-header>
-              <ion-card-subtitle>Appointments today</ion-card-subtitle>
-              <ion-card-title>{{ summary.patients.appointmentCount }}</ion-card-title>
-            </ion-card-header>
-          </ion-card>
-        </ion-col>
-        <ion-col size="12" size-md="6" size-lg="3">
-          <ion-card routerLink="/queue" button>
-            <ion-card-header>
-              <ion-card-subtitle>Waiting in queue</ion-card-subtitle>
-              <ion-card-title>{{ summary.queue?.waitingCount ?? 0 }}</ion-card-title>
-            </ion-card-header>
-            @if (summary.queue?.serving; as serving) {
-              <ion-card-content>
-                Now serving #{{ serving.token }} — {{ serving.name }}
-              </ion-card-content>
-            }
-          </ion-card>
-        </ion-col>
-        <ion-col size="12" size-md="6" size-lg="3">
-          <ion-card routerLink="/appointments/inbox" button>
-            <ion-card-header>
-              <ion-card-subtitle>Patients today</ion-card-subtitle>
-              <ion-card-title>{{ summary.patients.distinctPatientCount }}</ion-card-title>
-            </ion-card-header>
-          </ion-card>
-        </ion-col>
-        @if (summary.payments) {
-          <ion-col size="12" size-md="6" size-lg="3">
-            <ion-card routerLink="/billing" button>
-              <ion-card-header>
-                <ion-card-subtitle>Payments (paid / pending)</ion-card-subtitle>
-                <ion-card-title>
-                  {{ summary.payments.paidCount }} / {{ summary.payments.pendingCount }}
-                </ion-card-title>
-              </ion-card-header>
-            </ion-card>
-          </ion-col>
-        }
-      </ion-row>
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Home"
+      [subtitle]="summary?.meta?.clinicName || 'Front desk overview'"
+      eyebrow="Dashboard"
+    >
+      <ion-button class="huda-btn-primary" routerLink="/appointments">
+        <ion-icon slot="start" name="calendar-outline"></ion-icon>
+        Appointments
+      </ion-button>
+    </huda-page-header>
 
-      <ion-row>
-        <ion-col size="12" size-lg="8">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Upcoming appointments</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              @if (summary.appointments.upcoming.length === 0) {
-                <ion-note>No upcoming appointments today.</ion-note>
-              } @else {
-                <ion-list>
-                  @for (a of summary.appointments.upcoming; track a.id) {
-                    <ion-item>
-                      <ion-badge slot="start">#{{ a.token }}</ion-badge>
-                      <ion-label>
-                        <h2>{{ a.name }}</h2>
-                        <p>{{ a.time }} · {{ a.type }}</p>
-                      </ion-label>
-                      <ion-chip slot="end">{{ a.status }}</ion-chip>
-                    </ion-item>
-                  }
-                </ion-list>
-              }
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-        <ion-col size="12" size-lg="4">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Today</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <ion-list>
-                <ion-item>
-                  <ion-label>No-shows</ion-label>
-                  <ion-note slot="end">{{ summary.appointments.noShowCount }}</ion-note>
-                </ion-item>
-                <ion-item>
-                  <ion-label>Cancelled</ion-label>
-                  <ion-note slot="end">{{ summary.appointments.cancelledCount }}</ion-note>
-                </ion-item>
+    @if (loading) {
+      <div class="huda-kpi-strip">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="huda-kpi-tile">
+            <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 30%; height: 28px"></ion-skeleton-text>
+          </div>
+        }
+      </div>
+    } @else if (error) {
+      <div class="huda-card huda-card-pad">
+        <p>{{ error }}</p>
+      </div>
+    } @else if (summary) {
+      <div class="huda-kpi-strip">
+        <a class="huda-kpi-tile lift" routerLink="/appointments">
+          <div class="label">Appointments today</div>
+          <div class="huda-kpi huda-mono">{{ summary.patients.appointmentCount }}</div>
+        </a>
+        <a class="huda-kpi-tile lift" routerLink="/queue">
+          <div class="label">Waiting in queue</div>
+          <div class="huda-kpi huda-mono">{{ summary.queue?.waitingCount ?? 0 }}</div>
+          @if (summary.queue?.serving; as serving) {
+            <div class="serving-note">Now #{{ serving.token }} — {{ serving.name }}</div>
+          }
+        </a>
+        <a class="huda-kpi-tile lift" routerLink="/patients">
+          <div class="label">Patients today</div>
+          <div class="huda-kpi huda-mono">{{ summary.patients.distinctPatientCount }}</div>
+        </a>
+        @if (summary.payments) {
+          <a class="huda-kpi-tile lift" routerLink="/billing">
+            <div class="label">Payments paid / pending</div>
+            <div class="huda-kpi huda-mono">
+              {{ summary.payments.paidCount }} / {{ summary.payments.pendingCount }}
+            </div>
+          </a>
+        }
+      </div>
+
+      <div class="home-grid">
+        <div class="huda-card">
+          <div class="huda-card-pad">
+            <h2 class="huda-card-title">Upcoming appointments</h2>
+          </div>
+          @if (summary.appointments.upcoming.length === 0) {
+            <huda-empty-state
+              title="No upcoming appointments"
+              body="Nothing left on today's schedule."
+              icon="calendar-outline"
+            ></huda-empty-state>
+          } @else {
+            <div class="huda-table">
+              <div class="col-head">Time · Patient · Status</div>
+              <ion-list lines="full">
+                @for (a of summary.appointments.upcoming; track a.id) {
+                  <ion-item>
+                    <huda-avatar slot="start" [name]="a.name"></huda-avatar>
+                    <ion-label>
+                      <h2>{{ a.name }}</h2>
+                      <p>
+                        <span class="huda-mono">#{{ a.token }}</span>
+                        · {{ a.time }} · {{ a.type }}
+                      </p>
+                    </ion-label>
+                    <huda-badge
+                      slot="end"
+                      [label]="a.status"
+                      [variant]="badge(a.status)"
+                    ></huda-badge>
+                  </ion-item>
+                }
               </ion-list>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  }
+            </div>
+          }
+        </div>
+
+        <div class="huda-card huda-card-pad">
+          <h2 class="huda-card-title">Today</h2>
+          <div class="stat-row">
+            <span>No-shows</span>
+            <span class="huda-mono">{{ summary.appointments.noShowCount }}</span>
+          </div>
+          <div class="stat-row">
+            <span>Cancelled</span>
+            <span class="huda-mono">{{ summary.appointments.cancelledCount }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
 </ion-content>

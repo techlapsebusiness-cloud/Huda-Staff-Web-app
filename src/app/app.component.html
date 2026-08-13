@@ -1,51 +1,111 @@
-<ion-app>
-  <ion-split-pane contentId="main-content" when="lg" [disabled]="!loggedIn()">
-    <ion-menu contentId="main-content" type="overlay">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>{{ clinicName() || 'Staff Panel' }}</ion-title>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content>
-        <ion-list>
-          @if (memberName()) {
-            <ion-item lines="full">
-              <ion-icon slot="start" name="person-circle-outline"></ion-icon>
-              <ion-label>
-                <h2>{{ memberName() }}</h2>
-                <p>Front desk</p>
-              </ion-label>
-            </ion-item>
+<ion-app [class.huda-authed]="loggedIn()">
+  <ion-split-pane contentId="main-content" when="lg" [disabled]="!loggedIn()" class="huda-shell">
+    @if (loggedIn()) {
+      <ion-menu contentId="main-content" type="overlay" class="huda-sidebar">
+        <div class="huda-sidebar-brand">
+          <div class="mark">H</div>
+          <div>
+            <div class="product">HUDA Staff</div>
+            <div class="clinic">{{ clinicName() || 'Clinic' }}</div>
+          </div>
+        </div>
+
+        <ion-content class="huda-sidebar-nav">
+          <div class="nav-group">
+            <div class="nav-group-label">Workspace</div>
+            @for (p of primaryPages(); track p.url) {
+              <ion-menu-toggle auto-hide="false">
+                <a
+                  class="nav-item"
+                  routerDirection="root"
+                  [routerLink]="[p.url]"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: p.url === '/home' }"
+                >
+                  <ion-icon aria-hidden="true" [name]="p.icon"></ion-icon>
+                  <span>{{ p.title }}</span>
+                  @if (p.badge && unread() > 0) {
+                    <span class="nav-badge huda-mono">{{ unread() }}</span>
+                  }
+                </a>
+              </ion-menu-toggle>
+            }
+          </div>
+
+          @if (opsPages().length) {
+            <div class="nav-group">
+              <div class="nav-group-label">Operations</div>
+              @for (p of opsPages(); track p.url) {
+                <ion-menu-toggle auto-hide="false">
+                  <a
+                    class="nav-item"
+                    routerDirection="root"
+                    [routerLink]="[p.url]"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                  >
+                    <ion-icon aria-hidden="true" [name]="p.icon"></ion-icon>
+                    <span>{{ p.title }}</span>
+                  </a>
+                </ion-menu-toggle>
+              }
+            </div>
           }
 
-          @for (p of pages(); track p.url) {
+          <div class="nav-group">
+            <div class="nav-group-label">Account</div>
+            @for (p of accountPages(); track p.url) {
+              <ion-menu-toggle auto-hide="false">
+                <a
+                  class="nav-item"
+                  routerDirection="root"
+                  [routerLink]="[p.url]"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                >
+                  <ion-icon aria-hidden="true" [name]="p.icon"></ion-icon>
+                  <span>{{ p.title }}</span>
+                  @if (p.badge && unread() > 0) {
+                    <span class="nav-badge huda-mono">{{ unread() }}</span>
+                  }
+                </a>
+              </ion-menu-toggle>
+            }
             <ion-menu-toggle auto-hide="false">
-              <ion-item
-                routerDirection="root"
-                [routerLink]="[p.url]"
-                lines="none"
-                detail="false"
-                routerLinkActive="selected"
-                [routerLinkActiveOptions]="{ exact: true }"
-              >
-                <ion-icon aria-hidden="true" slot="start" [name]="p.icon"></ion-icon>
-                <ion-label>{{ p.title }}</ion-label>
-                @if (p.badge && unread() > 0) {
-                  <ion-badge slot="end" color="danger">{{ unread() }}</ion-badge>
-                }
-              </ion-item>
+              <button type="button" class="nav-item logout" (click)="logout()">
+                <ion-icon aria-hidden="true" name="log-out-outline"></ion-icon>
+                <span>Logout</span>
+              </button>
             </ion-menu-toggle>
-          }
+          </div>
+        </ion-content>
+      </ion-menu>
+    }
 
-          <ion-menu-toggle auto-hide="false">
-            <ion-item button lines="none" detail="false" (click)="logout()">
-              <ion-icon aria-hidden="true" slot="start" name="log-out-outline"></ion-icon>
-              <ion-label>Logout</ion-label>
-            </ion-item>
-          </ion-menu-toggle>
-        </ion-list>
-      </ion-content>
-    </ion-menu>
     <ion-router-outlet id="main-content"></ion-router-outlet>
   </ion-split-pane>
+
+  @if (loggedIn()) {
+    <header class="huda-utility">
+      <div class="utility-left">
+        <ion-menu-button class="menu-toggle" auto-hide="false"></ion-menu-button>
+        <div>
+          <div class="utility-clinic">{{ clinicName() }}</div>
+          <div class="utility-sub">Front desk</div>
+        </div>
+      </div>
+      <div class="utility-right">
+        <a class="huda-icon-btn" routerLink="/notifications" aria-label="Notifications">
+          <ion-icon name="notifications-outline"></ion-icon>
+          @if (unread() > 0) {
+            <span class="dot"></span>
+          }
+        </a>
+        <div class="user-chip">
+          <span class="huda-avatar">{{ initials() }}</span>
+          <span class="user-name">{{ memberName() }}</span>
+        </div>
+      </div>
+    </header>
+  }
 </ion-app>

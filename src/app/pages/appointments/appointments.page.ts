@@ -12,6 +12,13 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Appointment, AppointmentStatus } from '../../core/models';
+import {
+  HudaAvatarComponent,
+  HudaBadgeComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+  hudaStatusBadge,
+} from '../../shared/ui';
 import { AppointmentFormModal } from './appointment-form.modal';
 
 interface ProviderOption {
@@ -22,8 +29,18 @@ interface ProviderOption {
 @Component({
   selector: 'app-appointments',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonicModule,
+    RouterModule,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaAvatarComponent,
+    HudaBadgeComponent,
+  ],
   templateUrl: './appointments.page.html',
+  styleUrls: ['./appointments.page.scss'],
 })
 export class AppointmentsPage implements OnInit {
   appointments: Appointment[] = [];
@@ -195,5 +212,9 @@ export class AppointmentsPage implements OnInit {
       default:
         return 'medium';
     }
+  }
+
+  badge(status: AppointmentStatus) {
+    return hudaStatusBadge(status);
   }
 }

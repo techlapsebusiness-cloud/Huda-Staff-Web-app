@@ -1,0 +1,49 @@
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--card-gap);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  margin: 0 0 8px;
+}
+
+.muted.pad {
+  padding: 0 22px 22px;
+}
+
+.summary .due {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--brand-strong);
+  margin: 8px 0 4px;
+}
+
+.danger {
+  margin-top: 14px;
+  --color: var(--danger-500);
+  --border-color: #f0c4bf;
+}

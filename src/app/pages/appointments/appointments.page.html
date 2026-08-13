@@ -1,63 +1,47 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Appointments</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/appointments/inbox">
-        <ion-icon slot="start" name="globe-outline"></ion-icon>
-        Inbox
-      </ion-button>
-      <ion-button (click)="openCreate()">
-        <ion-icon slot="start" name="add-outline"></ion-icon>
-        New
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-grid class="ion-no-padding">
-      <ion-row class="ion-align-items-center">
-        <ion-col size="12" size-md="6">
-          <ion-item lines="none">
-            <ion-button fill="clear" (click)="shiftDay(-1)">
-              <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
-            </ion-button>
-            <ion-input type="date" [(ngModel)]="date" (ionChange)="load()"></ion-input>
-            <ion-button fill="clear" (click)="shiftDay(1)">
-              <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
-            </ion-button>
-          </ion-item>
-        </ion-col>
-        <ion-col size="12" size-md="6">
-          <ion-item lines="none">
-            <ion-select
-              label="Provider"
-              interface="popover"
-              placeholder="All providers"
-              [(ngModel)]="providerFilter"
-              (ionChange)="load()"
-            >
-              <ion-select-option value="">All providers</ion-select-option>
-              @for (p of providers; track p.id) {
-                <ion-select-option [value]="p.id">{{ p.displayName }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content>
+<ion-content class="huda-page">
   <ion-refresher slot="fixed" (ionRefresh)="load($any($event))">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-grid>
-    <ion-row class="ion-justify-content-center">
-      <ion-col size="12" size-lg="10">
+  <div class="huda-page-pad">
+    <huda-page-header title="Appointments" subtitle="Day schedule and check-in actions" eyebrow="Schedule">
+      <ion-button class="huda-btn-ghost" routerLink="/appointments/inbox">
+        <ion-icon slot="start" name="globe-outline"></ion-icon>
+        Inbox
+      </ion-button>
+      <ion-button class="huda-btn-primary" (click)="openCreate()">
+        <ion-icon slot="start" name="add-outline"></ion-icon>
+        New
+      </ion-button>
+    </huda-page-header>
+
+    <div class="filters huda-card huda-card-pad">
+      <div class="date-nav">
+        <ion-button fill="clear" (click)="shiftDay(-1)">
+          <ion-icon slot="icon-only" name="chevron-back-outline"></ion-icon>
+        </ion-button>
+        <ion-input type="date" fill="outline" [(ngModel)]="date" (ionChange)="load()"></ion-input>
+        <ion-button fill="clear" (click)="shiftDay(1)">
+          <ion-icon slot="icon-only" name="chevron-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <ion-select
+        fill="outline"
+        label="Provider"
+        interface="popover"
+        placeholder="All providers"
+        [(ngModel)]="providerFilter"
+        (ionChange)="load()"
+      >
+        <ion-select-option value="">All providers</ion-select-option>
+        @for (p of providers; track p.id) {
+          <ion-select-option [value]="p.id">{{ p.displayName }}</ion-select-option>
+        }
+      </ion-select>
+    </div>
+
+    <div class="huda-list-panel">
+      <div class="huda-card">
         @if (loading && appointments.length === 0) {
           <ion-list>
             @for (i of [1, 2, 3, 4]; track i) {
@@ -70,30 +54,51 @@
             }
           </ion-list>
         } @else if (appointments.length === 0) {
-          <ion-card>
-            <ion-card-content class="ion-text-center">
-              No appointments on {{ date }}.
-              <ion-button fill="clear" (click)="openCreate()">Book one</ion-button>
-            </ion-card-content>
-          </ion-card>
+          <huda-empty-state
+            title="No appointments"
+            [body]="'Nothing scheduled on ' + date + '.'"
+            icon="calendar-outline"
+          >
+            <ion-button class="huda-btn-primary" (click)="openCreate()">Book one</ion-button>
+          </huda-empty-state>
         } @else {
-          <ion-list>
-            @for (a of appointments; track a.id) {
-              <ion-item button (click)="openActions(a)">
-                <ion-badge slot="start">#{{ a.tokenNumber }}</ion-badge>
-                <ion-label>
-                  <h2>{{ a.patientName }}</h2>
-                  <p>{{ a.startTime }}–{{ a.endTime }} · {{ a.doctorName }} · {{ a.reason }}</p>
-                </ion-label>
-                @if (a.source === 'online') {
-                  <ion-icon name="globe-outline" slot="end" color="tertiary"></ion-icon>
-                }
-                <ion-chip slot="end" [color]="statusColor(a.status)">{{ a.status }}</ion-chip>
-              </ion-item>
-            }
-          </ion-list>
+          <div class="huda-table">
+            <div class="col-head">Token · Patient · Slot</div>
+            <ion-list lines="full">
+              @for (a of appointments; track a.id) {
+                <ion-item button (click)="openActions(a)">
+                  <huda-avatar slot="start" [name]="a.patientName"></huda-avatar>
+                  <ion-label>
+                    <h2>{{ a.patientName }}</h2>
+                    <p>
+                      <span class="huda-mono">#{{ a.tokenNumber }}</span>
+                      · {{ a.startTime }}–{{ a.endTime }} · {{ a.doctorName }} · {{ a.reason }}
+                    </p>
+                  </ion-label>
+                  @if (a.source === 'online') {
+                    <ion-icon name="globe-outline" color="primary"></ion-icon>
+                  }
+                  <huda-badge
+                    slot="end"
+                    [label]="a.status"
+                    [variant]="badge(a.status)"
+                  ></huda-badge>
+                </ion-item>
+              }
+            </ion-list>
+          </div>
         }
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      </div>
+
+      <aside class="huda-card huda-card-pad huda-rail live-panel">
+        <div class="huda-eyebrow">Live panel</div>
+        <h2 class="huda-card-title">{{ date }}</h2>
+        <p class="muted">{{ appointments.length }} appointments loaded</p>
+        <ion-button expand="block" class="huda-btn-ghost" routerLink="/queue">
+          <ion-icon slot="start" name="list-outline"></ion-icon>
+          Open queue
+        </ion-button>
+      </aside>
+    </div>
+  </div>
 </ion-content>

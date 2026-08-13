@@ -56,7 +56,7 @@ import { Patient } from '../../core/models';
                   <ion-textarea label="Medical notes" labelPlacement="stacked" [(ngModel)]="form.medicalNotes" name="medicalNotes" autoGrow="true"></ion-textarea>
                 </ion-item>
               </ion-list>
-              <ion-button expand="block" type="submit" class="ion-margin-top" [disabled]="saving || !form.name || !form.phone || form.age === null">
+              <ion-button expand="block" type="submit" class="huda-btn-primary ion-margin-top" [disabled]="saving || !form.name || !form.phone || form.age === null">
                 {{ patient ? 'Save changes' : 'Register' }}
               </ion-button>
             </form>

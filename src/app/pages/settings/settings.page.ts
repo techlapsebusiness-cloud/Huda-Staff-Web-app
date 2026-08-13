@@ -4,12 +4,14 @@ import { Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { AuthService } from '../../core/auth.service';
 import { environment } from '../../../environments/environment';
+import { HudaPageHeaderComponent } from '../../shared/ui';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, HudaPageHeaderComponent],
   templateUrl: './settings.page.html',
+  styleUrls: ['./settings.page.scss'],
 })
 export class SettingsPage {
   readonly appVersion = '1.0.0';

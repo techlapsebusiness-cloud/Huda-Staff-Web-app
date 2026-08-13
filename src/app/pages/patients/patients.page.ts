@@ -11,13 +11,29 @@ import {
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { ListMeta, Patient } from '../../core/models';
+import {
+  HudaAvatarComponent,
+  HudaBadgeComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+} from '../../shared/ui';
 import { PatientFormModal } from './patient-form.modal';
 
 @Component({
   selector: 'app-patients',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonicModule,
+    RouterModule,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaAvatarComponent,
+    HudaBadgeComponent,
+  ],
   templateUrl: './patients.page.html',
+  styleUrls: ['./patients.page.scss'],
 })
 export class PatientsPage implements OnInit {
   patients: Patient[] = [];

@@ -7,12 +7,28 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ListMeta, MessageLog, MessageTemplate, PERMISSIONS, Patient } from '../../core/models';
+import {
+  HudaAvatarComponent,
+  HudaBadgeComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+  hudaStatusBadge,
+} from '../../shared/ui';
 
 @Component({
   selector: 'app-messages',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    IonicModule,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaAvatarComponent,
+    HudaBadgeComponent,
+  ],
   templateUrl: './messages.page.html',
+  styleUrls: ['./messages.page.scss'],
 })
 export class MessagesPage implements OnInit {
   tab: 'send' | 'log' = 'send';
@@ -171,6 +187,10 @@ export class MessagesPage implements OnInit {
       (event.target as HTMLIonInfiniteScrollElement).complete();
       (event.target as HTMLIonInfiniteScrollElement).disabled = true;
     }
+  }
+
+  badge(status: string) {
+    return hudaStatusBadge(status);
   }
 
   statusColor(status: string): string {

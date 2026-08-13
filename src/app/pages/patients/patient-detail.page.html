@@ -1,188 +1,141 @@
-<ion-header>
+<ion-header class="huda-ion-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/patients"></ion-back-button>
+      <ion-back-button defaultHref="/patients" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ patient?.name ?? 'Patient' }}</ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="edit()" [disabled]="!patient">
+      <ion-button class="huda-btn-primary" (click)="edit()" [disabled]="!patient">
         <ion-icon slot="start" name="create-outline"></ion-icon>
         Edit
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [(ngModel)]="tab">
-      <ion-segment-button value="profile">
-        <ion-label>Profile</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="documents">
-        <ion-label>Documents</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="visits">
-        <ion-label>Visits</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  @if (loading) {
-    <ion-grid>
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-md="8">
-          <ion-card>
-            <ion-card-content>
-              <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
-              <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  } @else if (patient) {
-    <ion-grid>
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    @if (loading) {
+      <div class="huda-card huda-card-pad">
+        <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
+      </div>
+    } @else if (patient) {
+      <huda-page-header
+        [title]="patient.name"
+        [subtitle]="patient.phone + ' · ' + patient.age + ' y · ' + patient.gender"
+        eyebrow="Patient"
+      ></huda-page-header>
+
+      <ion-segment class="huda-segment tabs" [(ngModel)]="tab">
+        <ion-segment-button value="profile">
+          <ion-label>Profile</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="documents">
+          <ion-label>Documents</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="visits">
+          <ion-label>Visits</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
       @if (tab === 'profile') {
-        <ion-row>
-          <ion-col size="12" size-md="6">
-            <ion-card>
-              <ion-card-header>
-                <ion-card-title>Demographics</ion-card-title>
-              </ion-card-header>
-              <ion-card-content>
-                <ion-list>
-                  <ion-item>
-                    <ion-label>Phone</ion-label>
-                    <ion-note slot="end">{{ patient.phone }}</ion-note>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Age / Gender</ion-label>
-                    <ion-note slot="end">{{ patient.age }} · {{ patient.gender }}</ion-note>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Blood group</ion-label>
-                    <ion-note slot="end">{{ patient.bloodGroup || '—' }}</ion-note>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Address</ion-label>
-                    <ion-note slot="end">{{ patient.address || '—' }}</ion-note>
-                  </ion-item>
-                  <ion-item>
-                    <ion-label>Last visit</ion-label>
-                    <ion-note slot="end">{{ patient.lastVisit }}</ion-note>
-                  </ion-item>
-                </ion-list>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-          <ion-col size="12" size-md="6">
-            <ion-card>
-              <ion-card-header>
-                <ion-card-title>Clinical flags</ion-card-title>
-              </ion-card-header>
-              <ion-card-content>
-                <p>
-                  <strong>Allergies:</strong>
-                  @if (patient.allergies.length === 0) {
-                    <ion-text color="medium"> none recorded</ion-text>
-                  } @else {
-                    @for (a of patient.allergies; track a) {
-                      <ion-chip color="danger">{{ a }}</ion-chip>
-                    }
-                  }
-                </p>
-                <p>
-                  <strong>Chronic conditions:</strong>
-                  @if (patient.chronicConditions.length === 0) {
-                    <ion-text color="medium"> none recorded</ion-text>
-                  } @else {
-                    @for (c of patient.chronicConditions; track c) {
-                      <ion-chip>{{ c }}</ion-chip>
-                    }
-                  }
-                </p>
-                @if (patient.medicalNotes) {
-                  <p><strong>Notes:</strong> {{ patient.medicalNotes }}</p>
+        <div class="detail-grid">
+          <div class="huda-card huda-card-pad">
+            <h2 class="huda-card-title">Demographics</h2>
+            <div class="row"><span>Phone</span><span class="huda-mono">{{ patient.phone }}</span></div>
+            <div class="row"><span>Age / Gender</span><span>{{ patient.age }} · {{ patient.gender }}</span></div>
+            <div class="row"><span>Blood group</span><span>{{ patient.bloodGroup || '—' }}</span></div>
+            <div class="row"><span>Address</span><span>{{ patient.address || '—' }}</span></div>
+            <div class="row"><span>Last visit</span><span class="huda-mono">{{ patient.lastVisit }}</span></div>
+          </div>
+          <div class="huda-card huda-card-pad">
+            <h2 class="huda-card-title">Clinical flags</h2>
+            <p>
+              <strong>Allergies:</strong>
+              @if (patient.allergies.length === 0) {
+                <span class="muted"> none recorded</span>
+              } @else {
+                @for (a of patient.allergies; track a) {
+                  <span class="huda-badge danger">{{ a }}</span>
                 }
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        </ion-row>
-      } @else if (tab === 'documents') {
-        <ion-row>
-          <ion-col size="12">
-            <ion-card>
-              <ion-card-content>
-                <ion-item lines="none">
-                  <ion-select
-                    label="Type"
-                    interface="popover"
-                    [(ngModel)]="docType"
-                  >
-                    @for (t of docTypes; track t) {
-                      <ion-select-option [value]="t">{{ t }}</ion-select-option>
-                    }
-                  </ion-select>
-                  <ion-button slot="end" (click)="pickFile()" [disabled]="uploading">
-                    <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
-                    {{ uploading ? 'Uploading…' : 'Upload' }}
-                  </ion-button>
-                </ion-item>
-                <input
-                  #fileInput
-                  type="file"
-                  accept="image/*,application/pdf"
-                  hidden
-                  (change)="onFileSelected($event)"
-                />
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          @if (documents.length === 0) {
-            <ion-col size="12">
-              <ion-card>
-                <ion-card-content class="ion-text-center">No documents yet.</ion-card-content>
-              </ion-card>
-            </ion-col>
-          }
-          @for (d of documents; track d.id) {
-            <ion-col size="12" size-md="6" size-lg="4">
-              <ion-card [href]="documentUrl(d)" target="_blank" button>
-                <ion-card-header>
-                  <ion-card-subtitle>{{ d.type }}</ion-card-subtitle>
-                  <ion-card-title style="font-size: 1rem">{{ d.originalName }}</ion-card-title>
-                </ion-card-header>
-                <ion-card-content>
-                  <ion-note>{{ d.mimeType }}</ion-note>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          }
-        </ion-row>
-      } @else {
-        <ion-row class="ion-justify-content-center">
-          <ion-col size="12" size-md="8">
-            @if (patient.visitHistory.length === 0) {
-              <ion-card>
-                <ion-card-content class="ion-text-center">No visit history.</ion-card-content>
-              </ion-card>
-            } @else {
-              <ion-list>
-                @for (v of patient.visitHistory; track $index) {
-                  <ion-item>
-                    <ion-label>
-                      <h3>{{ v.date }}</h3>
-                      <p>{{ v.summary }}</p>
-                    </ion-label>
-                  </ion-item>
+              }
+            </p>
+            <p>
+              <strong>Chronic conditions:</strong>
+              @if (patient.chronicConditions.length === 0) {
+                <span class="muted"> none recorded</span>
+              } @else {
+                @for (c of patient.chronicConditions; track c) {
+                  <span class="huda-badge neutral">{{ c }}</span>
                 }
-              </ion-list>
+              }
+            </p>
+            @if (patient.medicalNotes) {
+              <p><strong>Notes:</strong> {{ patient.medicalNotes }}</p>
             }
-          </ion-col>
-        </ion-row>
+          </div>
+        </div>
+      } @else if (tab === 'documents') {
+        <div class="huda-card huda-card-pad upload-bar">
+          <ion-select fill="outline" label="Type" interface="popover" [(ngModel)]="docType">
+            @for (t of docTypes; track t) {
+              <ion-select-option [value]="t">{{ t }}</ion-select-option>
+            }
+          </ion-select>
+          <ion-button class="huda-btn-ghost" (click)="pickFile()" [disabled]="uploading">
+            <ion-icon slot="start" name="cloud-upload-outline"></ion-icon>
+            {{ uploading ? 'Uploading…' : 'Upload' }}
+          </ion-button>
+          <input
+            #fileInput
+            type="file"
+            accept="image/*,application/pdf"
+            hidden
+            (change)="onFileSelected($event)"
+          />
+        </div>
+
+        @if (documents.length === 0) {
+          <div class="huda-card">
+            <huda-empty-state
+              title="No documents yet"
+              body="Upload labs, scans, or prescriptions for this patient."
+              icon="document-outline"
+            ></huda-empty-state>
+          </div>
+        } @else {
+          <div class="doc-grid">
+            @for (d of documents; track d.id) {
+              <a class="huda-card huda-card-pad lift doc-card" [href]="documentUrl(d)" target="_blank">
+                <div class="huda-eyebrow">{{ d.type }}</div>
+                <div class="doc-name">{{ d.originalName }}</div>
+                <div class="muted">{{ d.mimeType }}</div>
+              </a>
+            }
+          </div>
+        }
+      } @else {
+        <div class="huda-card">
+          @if (patient.visitHistory.length === 0) {
+            <huda-empty-state
+              title="No visit history"
+              body="Past visits will appear here."
+              icon="time-outline"
+            ></huda-empty-state>
+          } @else {
+            <ion-list lines="full" class="huda-table">
+              @for (v of patient.visitHistory; track $index) {
+                <ion-item>
+                  <ion-label>
+                    <h3 class="huda-mono">{{ v.date }}</h3>
+                    <p>{{ v.summary }}</p>
+                  </ion-label>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        </div>
       }
-    </ion-grid>
-  }
+    }
+  </div>
 </ion-content>

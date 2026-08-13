@@ -7,6 +7,10 @@ import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiService } from '../../core/api.service';
 import { Patient, PatientDocument } from '../../core/models';
+import {
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+} from '../../shared/ui';
 import { PatientFormModal } from './patient-form.modal';
 
 const DOC_TYPES = ['xray', 'lab_report', 'prescription', 'scan', 'other'] as const;
@@ -14,8 +18,9 @@ const DOC_TYPES = ['xray', 'lab_report', 'prescription', 'scan', 'other'] as con
 @Component({
   selector: 'app-patient-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [CommonModule, FormsModule, IonicModule, HudaPageHeaderComponent, HudaEmptyStateComponent],
   templateUrl: './patient-detail.page.html',
+  styleUrls: ['./patient-detail.page.scss'],
 })
 export class PatientDetailPage implements OnInit {
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;

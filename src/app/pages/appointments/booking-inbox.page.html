@@ -1,20 +1,25 @@
-<ion-header>
+<ion-header class="huda-ion-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/appointments"></ion-back-button>
+      <ion-back-button defaultHref="/appointments" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>Online booking inbox</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
+<ion-content class="huda-page">
   <ion-refresher slot="fixed" (ionRefresh)="load($any($event))">
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
-  <ion-grid>
-    <ion-row class="ion-justify-content-center">
-      <ion-col size="12" size-lg="10">
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Online booking inbox"
+      subtitle="Confirm web bookings and share check-in QR"
+      eyebrow="Inbox"
+    ></huda-page-header>
+
+    <div class="huda-list-panel">
+      <div class="huda-card">
         @if (loading) {
           <ion-list>
             @for (i of [1, 2, 3]; track i) {
@@ -27,49 +32,54 @@
             }
           </ion-list>
         } @else if (bookings.length === 0) {
-          <ion-card>
-            <ion-card-content class="ion-text-center">
-              No unconfirmed online bookings. New bookings appear here automatically.
-            </ion-card-content>
-          </ion-card>
+          <huda-empty-state
+            title="Inbox is clear"
+            body="No unconfirmed online bookings. New ones appear here automatically."
+            icon="globe-outline"
+          ></huda-empty-state>
         } @else {
-          <ion-list>
-            @for (b of bookings; track b.id) {
-              <ion-item>
-                <ion-icon slot="start" name="globe-outline" color="tertiary"></ion-icon>
-                <ion-label>
-                  <h2>{{ b.patientName }}</h2>
-                  <p>{{ b.date }} {{ b.startTime }} · #{{ b.tokenNumber }} · {{ b.doctorName }}</p>
-                  <p>{{ b.reason }}</p>
-                </ion-label>
-                <ion-button
-                  slot="end"
-                  (click)="confirm(b)"
-                  [disabled]="confirming[b.id]"
-                >
-                  <ion-icon slot="start" name="checkmark-outline"></ion-icon>
-                  Confirm
-                </ion-button>
-              </ion-item>
-            }
-          </ion-list>
+          <div class="huda-table">
+            <div class="col-head">Patient · Slot · Action</div>
+            <ion-list lines="full">
+              @for (b of bookings; track b.id) {
+                <ion-item>
+                  <huda-avatar slot="start" [name]="b.patientName"></huda-avatar>
+                  <ion-label>
+                    <h2>{{ b.patientName }}</h2>
+                    <p>
+                      {{ b.date }} {{ b.startTime }} ·
+                      <span class="huda-mono">#{{ b.tokenNumber }}</span>
+                      · {{ b.doctorName }}
+                    </p>
+                    <p>{{ b.reason }}</p>
+                  </ion-label>
+                  <ion-button
+                    class="huda-btn-primary"
+                    slot="end"
+                    (click)="confirm(b)"
+                    [disabled]="confirming[b.id]"
+                  >
+                    <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+                    Confirm
+                  </ion-button>
+                </ion-item>
+              }
+            </ion-list>
+          </div>
         }
+      </div>
 
-        @if (qrFor && qrValue) {
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Check-in QR</ion-card-title>
-              <ion-card-subtitle>
-                Share with the patient — scanning it at the desk checks them in.
-              </ion-card-subtitle>
-            </ion-card-header>
-            <ion-card-content class="ion-text-center">
-              <qrcode [qrdata]="qrValue" [width]="220" errorCorrectionLevel="M"></qrcode>
-              <ion-button fill="clear" (click)="closeQr()">Close</ion-button>
-            </ion-card-content>
-          </ion-card>
-        }
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      @if (qrFor && qrValue) {
+        <aside class="huda-card huda-card-pad huda-rail qr-panel">
+          <div class="huda-eyebrow">Check-in QR</div>
+          <h2 class="huda-card-title">Share with patient</h2>
+          <p class="muted">Scanning at the desk checks them in.</p>
+          <div class="qr-wrap">
+            <qrcode [qrdata]="qrValue" [width]="200" errorCorrectionLevel="M"></qrcode>
+          </div>
+          <ion-button expand="block" class="huda-btn-ghost" (click)="closeQr()">Close</ion-button>
+        </aside>
+      }
+    </div>
+  </div>
 </ion-content>

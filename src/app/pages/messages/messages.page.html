@@ -1,12 +1,12 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Messages</ion-title>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [(ngModel)]="tab">
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Messages"
+      subtitle="Send templates and review delivery"
+      eyebrow="Comms"
+    ></huda-page-header>
+
+    <ion-segment class="huda-segment tabs" [(ngModel)]="tab">
       @if (canSend) {
         <ion-segment-button value="send">
           <ion-label>Send</ion-label>
@@ -16,128 +16,129 @@
         <ion-label>Delivery log</ion-label>
       </ion-segment-button>
     </ion-segment>
-  </ion-toolbar>
-</ion-header>
 
-<ion-content>
-  <ion-grid>
     @if (tab === 'send' && canSend) {
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-md="8" size-lg="6">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Send a message</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              @if (selectedPatient) {
-                <ion-item>
-                  <ion-label>
-                    <h2>{{ selectedPatient.name }}</h2>
-                    <p>{{ selectedPatient.phone }}</p>
-                  </ion-label>
-                  <ion-button slot="end" fill="clear" (click)="selectedPatient = null">
-                    Change
-                  </ion-button>
-                </ion-item>
-              } @else {
-                <ion-searchbar
-                  placeholder="Search patient by name or phone"
-                  debounce="350"
-                  (ionInput)="searchPatients($any($event))"
-                ></ion-searchbar>
-                @for (p of patientResults; track p.id) {
-                  <ion-item button (click)="pickPatient(p)">
-                    <ion-label>
-                      <h2>{{ p.name }}</h2>
-                      <p>{{ p.phone }}</p>
-                    </ion-label>
-                  </ion-item>
-                }
-              }
+      <div class="huda-workspace">
+        <div class="huda-card huda-card-pad">
+          <h2 class="huda-card-title">Compose</h2>
 
-              <ion-item>
-                <ion-select
-                  label="Template"
-                  labelPlacement="stacked"
-                  interface="popover"
-                  [ngModel]="selectedTemplateKey"
-                  (ngModelChange)="selectTemplate($event)"
-                >
-                  @for (t of templates; track t.key) {
-                    <ion-select-option [value]="t.key">{{ t.key }}</ion-select-option>
-                  }
-                </ion-select>
-              </ion-item>
-
-              @for (v of selectedTemplate?.variables ?? []; track v) {
-                <ion-item>
-                  <ion-input
-                    [label]="v"
-                    labelPlacement="stacked"
-                    [(ngModel)]="variables[v]"
-                  ></ion-input>
-                </ion-item>
-              }
-
-              @if (preview) {
-                <ion-card color="light">
-                  <ion-card-header>
-                    <ion-card-subtitle>Preview</ion-card-subtitle>
-                  </ion-card-header>
-                  <ion-card-content>{{ preview }}</ion-card-content>
-                </ion-card>
-              }
-
-              <ion-button expand="block" class="ion-margin-top" [disabled]="!canSubmit()" (click)="send()">
-                <ion-icon slot="start" name="send-outline"></ion-icon>
-                Send
-              </ion-button>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    } @else {
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-lg="10">
-          <ion-segment [(ngModel)]="logStatus" (ionChange)="loadLog(true)">
-            <ion-segment-button value="">
-              <ion-label>All</ion-label>
-            </ion-segment-button>
-            <ion-segment-button value="sent">
-              <ion-label>Sent</ion-label>
-            </ion-segment-button>
-            <ion-segment-button value="failed">
-              <ion-label>Failed</ion-label>
-            </ion-segment-button>
-          </ion-segment>
-
-          @if (logs.length === 0) {
-            <ion-card>
-              <ion-card-content class="ion-text-center">No messages yet.</ion-card-content>
-            </ion-card>
+          @if (selectedPatient) {
+            <div class="patient-chip">
+              <huda-avatar [name]="selectedPatient.name"></huda-avatar>
+              <div>
+                <strong>{{ selectedPatient.name }}</strong>
+                <div class="huda-mono muted">{{ selectedPatient.phone }}</div>
+              </div>
+              <button type="button" class="huda-link" (click)="selectedPatient = null">Change</button>
+            </div>
           } @else {
-            <ion-list>
+            <ion-searchbar
+              placeholder="Search patient by name or phone"
+              debounce="350"
+              (ionInput)="searchPatients($any($event))"
+            ></ion-searchbar>
+            @for (p of patientResults; track p.id) {
+              <ion-item button (click)="pickPatient(p)" lines="full">
+                <huda-avatar slot="start" [name]="p.name"></huda-avatar>
+                <ion-label>
+                  <h2>{{ p.name }}</h2>
+                  <p class="huda-mono">{{ p.phone }}</p>
+                </ion-label>
+              </ion-item>
+            }
+          }
+
+          <label class="huda-field-label">Template</label>
+          <ion-select
+            class="huda-input"
+            fill="outline"
+            interface="popover"
+            [ngModel]="selectedTemplateKey"
+            (ngModelChange)="selectTemplate($event)"
+          >
+            @for (t of templates; track t.key) {
+              <ion-select-option [value]="t.key">{{ t.key }}</ion-select-option>
+            }
+          </ion-select>
+
+          @for (v of selectedTemplate?.variables ?? []; track v) {
+            <label class="huda-field-label">{{ v }}</label>
+            <ion-input class="huda-input" fill="outline" [(ngModel)]="variables[v]"></ion-input>
+          }
+
+          <ion-button
+            expand="block"
+            class="huda-btn-primary"
+            [disabled]="!canSubmit()"
+            (click)="send()"
+          >
+            <ion-icon slot="start" name="send-outline"></ion-icon>
+            Send
+          </ion-button>
+        </div>
+
+        <aside class="huda-card huda-card-pad huda-rail">
+          <div class="huda-eyebrow">Preview</div>
+          <h2 class="huda-card-title">Message body</h2>
+          @if (preview) {
+            <p class="preview">{{ preview }}</p>
+          } @else {
+            <p class="muted">Select a patient and template to preview.</p>
+          }
+        </aside>
+      </div>
+    } @else {
+      <ion-segment class="huda-segment log-seg" [(ngModel)]="logStatus" (ionChange)="loadLog(true)">
+        <ion-segment-button value="">
+          <ion-label>All</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="sent">
+          <ion-label>Sent</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="failed">
+          <ion-label>Failed</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <div class="huda-card">
+        @if (logs.length === 0) {
+          <huda-empty-state
+            title="No messages yet"
+            body="Sent and failed deliveries show up in this log."
+            icon="chatbubbles-outline"
+          ></huda-empty-state>
+        } @else {
+          <div class="huda-table">
+            <div class="col-head">To · Template · Status</div>
+            <ion-list lines="full">
               @for (m of logs; track m.id) {
                 <ion-item>
                   <ion-icon slot="start" name="chatbubble-ellipses-outline"></ion-icon>
                   <ion-label>
-                    <h2>{{ m.to }} · {{ m.templateKey }}</h2>
+                    <h2>
+                      <span class="huda-mono">{{ m.to }}</span> · {{ m.templateKey }}
+                    </h2>
                     <p>{{ m.renderedBody }}</p>
                     @if (m.error) {
-                      <p><ion-text color="danger">{{ m.error }}</ion-text></p>
+                      <p class="err">{{ m.error }}</p>
                     }
                   </ion-label>
-                  <ion-note slot="end">{{ m.createdAt | date: 'short' }}</ion-note>
-                  <ion-chip slot="end" [color]="statusColor(m.status)">{{ m.status }}</ion-chip>
+                  <span class="meta huda-mono" slot="end">{{ m.createdAt | date: 'short' }}</span>
+                  <huda-badge
+                    slot="end"
+                    [label]="m.status"
+                    [variant]="badge(m.status)"
+                  ></huda-badge>
                 </ion-item>
               }
             </ion-list>
-          }
-          <ion-infinite-scroll (ionInfinite)="loadMoreLog($any($event))">
-            <ion-infinite-scroll-content></ion-infinite-scroll-content>
-          </ion-infinite-scroll>
-        </ion-col>
-      </ion-row>
+          </div>
+        }
+      </div>
+
+      <ion-infinite-scroll (ionInfinite)="loadMoreLog($any($event))">
+        <ion-infinite-scroll-content></ion-infinite-scroll-content>
+      </ion-infinite-scroll>
     }
-  </ion-grid>
+  </div>
 </ion-content>

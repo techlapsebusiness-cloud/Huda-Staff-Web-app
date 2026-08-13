@@ -5,6 +5,13 @@ import { RouterModule } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import {
+  HudaAvatarComponent,
+  HudaBadgeComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+  hudaStatusBadge,
+} from '../../shared/ui';
 
 interface DashboardSummary {
   meta: { clinicName: string | null; primaryDate: string };
@@ -21,8 +28,17 @@ interface DashboardSummary {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, IonicModule, RouterModule],
+  imports: [
+    CommonModule,
+    IonicModule,
+    RouterModule,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaBadgeComponent,
+    HudaAvatarComponent,
+  ],
   templateUrl: './home.page.html',
+  styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnInit {
   summary: DashboardSummary | null = null;
@@ -33,6 +49,10 @@ export class HomePage implements OnInit {
 
   ngOnInit(): void {
     void this.load();
+  }
+
+  badge(status: string) {
+    return hudaStatusBadge(status);
   }
 
   async load(event?: CustomEvent): Promise<void> {

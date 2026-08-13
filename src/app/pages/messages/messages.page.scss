@@ -1,0 +1,43 @@
+.tabs {
+  margin-bottom: 18px;
+  max-width: 360px;
+}
+
+.log-seg {
+  margin-bottom: 16px;
+  max-width: 360px;
+}
+
+.patient-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0 16px;
+}
+
+.patient-chip .huda-link {
+  margin-left: auto;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.preview {
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-body);
+  margin: 0;
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--text-faint);
+  margin-right: 8px;
+}
+
+.err {
+  color: var(--danger-500);
+}

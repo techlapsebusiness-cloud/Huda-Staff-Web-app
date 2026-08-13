@@ -1,0 +1,31 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ink-100);
+  font-size: 14px;
+}
+
+.row:last-of-type {
+  border-bottom: none;
+}
+
+.note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.small {
+  font-size: 12px;
+  max-width: 55%;
+  text-align: right;
+  word-break: break-all;
+}

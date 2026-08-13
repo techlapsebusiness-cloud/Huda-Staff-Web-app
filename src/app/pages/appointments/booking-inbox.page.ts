@@ -5,12 +5,25 @@ import { QRCodeComponent } from 'angularx-qrcode';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { Appointment } from '../../core/models';
+import {
+  HudaAvatarComponent,
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+} from '../../shared/ui';
 
 @Component({
   selector: 'app-booking-inbox',
   standalone: true,
-  imports: [CommonModule, IonicModule, QRCodeComponent],
+  imports: [
+    CommonModule,
+    IonicModule,
+    QRCodeComponent,
+    HudaPageHeaderComponent,
+    HudaEmptyStateComponent,
+    HudaAvatarComponent,
+  ],
   templateUrl: './booking-inbox.page.html',
+  styleUrls: ['./booking-inbox.page.scss'],
 })
 export class BookingInboxPage implements OnInit {
   bookings: (Appointment & { qrToken?: string })[] = [];

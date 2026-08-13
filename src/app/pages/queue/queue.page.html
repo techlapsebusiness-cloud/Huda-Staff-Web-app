@@ -1,23 +1,19 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Queue</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="scanQr()">
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    <huda-page-header title="Queue" subtitle="Call next, reorder waiting, and scan check-in" eyebrow="Floor">
+      <ion-button class="huda-btn-ghost" (click)="scanQr()">
         <ion-icon slot="start" name="qr-code-outline"></ion-icon>
         Scan
       </ion-button>
-      <ion-button (click)="toggleSearch()">
+      <ion-button class="huda-btn-ghost" (click)="toggleSearch()">
         <ion-icon slot="start" name="person-add-outline"></ion-icon>
         Check in
       </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-item lines="none">
+    </huda-page-header>
+
+    <div class="provider-bar huda-card huda-card-pad">
       <ion-select
+        fill="outline"
         label="Provider queue"
         interface="popover"
         [(ngModel)]="providerId"
@@ -27,132 +23,107 @@
           <ion-select-option [value]="p.id">{{ p.displayName }}</ion-select-option>
         }
       </ion-select>
-    </ion-item>
-  </ion-toolbar>
-</ion-header>
+    </div>
 
-<ion-content>
-  @if (searchOpen) {
-    <ion-grid>
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-lg="8">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Check in a patient</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <ion-searchbar
-                placeholder="Filter today's appointments"
-                debounce="250"
-                (ionInput)="onSearchInput($any($event))"
-              ></ion-searchbar>
-              @if (checkinCandidates.length === 0) {
-                <ion-note class="ion-padding">No scheduled/confirmed appointments found.</ion-note>
-              } @else {
-                <ion-list>
-                  @for (c of checkinCandidates; track c.id) {
-                    <ion-item button (click)="checkIn(c)">
-                      <ion-badge slot="start">#{{ c.tokenNumber }}</ion-badge>
-                      <ion-label>
-                        <h2>{{ c.patientName }}</h2>
-                        <p>{{ c.startTime }} · {{ c.status }}</p>
-                      </ion-label>
-                      <ion-icon slot="end" name="log-in-outline"></ion-icon>
-                    </ion-item>
-                  }
-                </ion-list>
-              }
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  }
+    @if (searchOpen) {
+      <div class="huda-card huda-card-pad checkin">
+        <h2 class="huda-card-title">Check in a patient</h2>
+        <ion-searchbar
+          placeholder="Filter today's appointments"
+          debounce="250"
+          (ionInput)="onSearchInput($any($event))"
+        ></ion-searchbar>
+        @if (checkinCandidates.length === 0) {
+          <p class="muted">No scheduled/confirmed appointments found.</p>
+        } @else {
+          <ion-list lines="full">
+            @for (c of checkinCandidates; track c.id) {
+              <ion-item button (click)="checkIn(c)">
+                <span class="huda-badge info huda-mono" slot="start">#{{ c.tokenNumber }}</span>
+                <ion-label>
+                  <h2>{{ c.patientName }}</h2>
+                  <p>{{ c.startTime }} · {{ c.status }}</p>
+                </ion-label>
+                <ion-icon slot="end" name="log-in-outline"></ion-icon>
+              </ion-item>
+            }
+          </ion-list>
+        }
+      </div>
+    }
 
-  <ion-grid>
-    <ion-row>
-      <ion-col size="12" size-md="5" size-lg="4">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-subtitle>Now serving</ion-card-subtitle>
-            @if (snapshot?.serving; as serving) {
-              <ion-card-title>#{{ serving.token }}</ion-card-title>
-            } @else {
-              <ion-card-title>—</ion-card-title>
+    <div class="queue-grid">
+      <div class="huda-inverse now-serving">
+        <div class="huda-eyebrow" style="color: rgba(255, 255, 255, 0.55)">Now serving</div>
+        @if (snapshot?.serving; as serving) {
+          <div class="token huda-mono">#{{ serving.token }}</div>
+          <p class="muted">{{ serving.name }}</p>
+        } @else {
+          <div class="token huda-mono">—</div>
+          <p class="muted">No one is being served.</p>
+        }
+        <ion-button expand="block" class="huda-btn-primary call-btn" (click)="callNext()" [disabled]="acting">
+          <ion-icon slot="start" name="play-forward-outline"></ion-icon>
+          Call next
+        </ion-button>
+        <ion-button expand="block" class="huda-btn-ghost skip-btn" (click)="skip()" [disabled]="acting">
+          <ion-icon slot="start" name="play-skip-forward-outline"></ion-icon>
+          Skip (no-show)
+        </ion-button>
+        @if (snapshot) {
+          <p class="wait-note huda-mono">
+            {{ snapshot.waitingCount }} waiting
+            @if (snapshot.avgWaitMinutes) {
+              · ~{{ snapshot.avgWaitMinutes }} min
             }
-          </ion-card-header>
-          <ion-card-content>
-            @if (snapshot?.serving; as serving) {
-              <p>{{ serving.name }}</p>
-            } @else {
-              <ion-note>No one is being served.</ion-note>
-            }
-            <ion-button expand="block" class="ion-margin-top" (click)="callNext()" [disabled]="acting">
-              <ion-icon slot="start" name="play-forward-outline"></ion-icon>
-              Call next
-            </ion-button>
-            <ion-button expand="block" fill="outline" color="warning" (click)="skip()" [disabled]="acting">
-              <ion-icon slot="start" name="play-skip-forward-outline"></ion-icon>
-              Skip (no-show)
-            </ion-button>
-            @if (snapshot) {
-              <ion-note>
-                {{ snapshot.waitingCount }} waiting
-                @if (snapshot.avgWaitMinutes) {
-                  · ~{{ snapshot.avgWaitMinutes }} min
-                }
-              </ion-note>
-            }
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
+          </p>
+        }
+      </div>
 
-      <ion-col size="12" size-md="7" size-lg="8">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Waiting</ion-card-title>
-            <ion-card-subtitle>Drag to reorder</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            @if (!snapshot || snapshot.upcoming.length === 0) {
-              <ion-note>The queue is empty.</ion-note>
-            } @else {
-              <ion-list>
-                <ion-reorder-group [disabled]="false" (ionItemReorder)="onReorder($any($event))">
-                  @for (u of snapshot.upcoming; track u.appointmentId) {
-                    <ion-item>
-                      <ion-badge slot="start">#{{ u.token }}</ion-badge>
-                      <ion-label>{{ u.name }}</ion-label>
-                      <ion-reorder slot="end"></ion-reorder>
-                    </ion-item>
-                  }
-                </ion-reorder-group>
-              </ion-list>
-            }
-          </ion-card-content>
-        </ion-card>
-
-        @if (skipped.length > 0) {
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Skipped (no-show)</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <ion-list>
-                @for (s of skipped; track s.id) {
+      <div class="right-col">
+        <div class="huda-card">
+          <div class="huda-card-pad">
+            <h2 class="huda-card-title">Waiting</h2>
+            <p class="muted">Drag to reorder</p>
+          </div>
+          @if (!snapshot || snapshot.upcoming.length === 0) {
+            <huda-empty-state
+              title="Queue is empty"
+              body="Check in patients to build the waiting list."
+              icon="list-outline"
+            ></huda-empty-state>
+          } @else {
+            <ion-list lines="full" class="huda-table">
+              <ion-reorder-group [disabled]="false" (ionItemReorder)="onReorder($any($event))">
+                @for (u of snapshot.upcoming; track u.appointmentId) {
                   <ion-item>
-                    <ion-badge slot="start" color="medium">#{{ s.tokenNumber }}</ion-badge>
-                    <ion-label>{{ s.patientName }}</ion-label>
-                    <ion-button slot="end" fill="outline" (click)="recall(s)">
-                      Recall
-                    </ion-button>
+                    <span class="huda-badge info huda-mono" slot="start">#{{ u.token }}</span>
+                    <ion-label>{{ u.name }}</ion-label>
+                    <ion-reorder slot="end"></ion-reorder>
                   </ion-item>
                 }
-              </ion-list>
-            </ion-card-content>
-          </ion-card>
+              </ion-reorder-group>
+            </ion-list>
+          }
+        </div>
+
+        @if (skipped.length > 0) {
+          <div class="huda-card">
+            <div class="huda-card-pad">
+              <h2 class="huda-card-title">Skipped (no-show)</h2>
+            </div>
+            <ion-list lines="full">
+              @for (s of skipped; track s.id) {
+                <ion-item>
+                  <span class="huda-badge neutral huda-mono" slot="start">#{{ s.tokenNumber }}</span>
+                  <ion-label>{{ s.patientName }}</ion-label>
+                  <ion-button slot="end" class="huda-btn-ghost" (click)="recall(s)">Recall</ion-button>
+                </ion-item>
+              }
+            </ion-list>
+          </div>
         }
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      </div>
+    </div>
+  </div>
 </ion-content>

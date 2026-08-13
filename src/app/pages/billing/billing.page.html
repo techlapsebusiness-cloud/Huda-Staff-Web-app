@@ -1,20 +1,19 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Billing</ion-title>
-    <ion-buttons slot="end">
-      <ion-button routerLink="/payments">
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Billing"
+      subtitle="Review drafts, issued bills, and payment status"
+      eyebrow="Ledger"
+    >
+      <ion-button class="huda-btn-primary" routerLink="/payments">
         <ion-icon slot="start" name="cash-outline"></ion-icon>
         Day-close
       </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-segment [(ngModel)]="status" (ionChange)="load(true)">
+    </huda-page-header>
+
+    <ion-segment class="huda-segment status-seg" [(ngModel)]="status" (ionChange)="load(true)">
       <ion-segment-button value="pending_review">
-        <ion-label>Pending review</ion-label>
+        <ion-label>Pending</ion-label>
       </ion-segment-button>
       <ion-segment-button value="issued">
         <ion-label>Issued</ion-label>
@@ -26,53 +25,52 @@
         <ion-label>All</ion-label>
       </ion-segment-button>
     </ion-segment>
-  </ion-toolbar>
-</ion-header>
 
-<ion-content>
-  <ion-grid>
-    <ion-row class="ion-justify-content-center">
-      <ion-col size="12" size-lg="10">
-        @if (loading && bills.length === 0) {
-          <ion-list>
-            @for (i of [1, 2, 3, 4]; track i) {
-              <ion-item>
-                <ion-label>
-                  <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
-                  <ion-skeleton-text animated style="width: 25%"></ion-skeleton-text>
-                </ion-label>
-              </ion-item>
-            }
-          </ion-list>
-        } @else if (bills.length === 0) {
-          <ion-card>
-            <ion-card-content class="ion-text-center">
-              No bills in this view. Draft bills appear when a consultation is completed.
-            </ion-card-content>
-          </ion-card>
-        } @else {
-          <ion-list>
+    <div class="huda-card">
+      @if (loading && bills.length === 0) {
+        <ion-list>
+          @for (i of [1, 2, 3, 4]; track i) {
+            <ion-item>
+              <ion-label>
+                <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
+                <ion-skeleton-text animated style="width: 25%"></ion-skeleton-text>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      } @else if (bills.length === 0) {
+        <huda-empty-state
+          title="No bills in this view"
+          body="Draft bills appear when a consultation is completed."
+          icon="receipt-outline"
+        ></huda-empty-state>
+      } @else {
+        <div class="huda-table">
+          <div class="col-head">Patient · Bill · Amount · Status</div>
+          <ion-list lines="full">
             @for (b of bills; track b.id) {
               <ion-item [routerLink]="['/billing', b.id]" button detail>
+                <huda-avatar slot="start" [name]="b.patientName || 'P'"></huda-avatar>
                 <ion-label>
                   <h2>{{ b.patientName || 'Unknown patient' }}</h2>
                   <p>
                     @if (b.billNumber) {
-                      Bill #{{ b.billNumber }} ·
+                      <span class="huda-mono">Bill #{{ b.billNumber }}</span> ·
                     }
                     {{ b.appointmentWorkDate }} · {{ b.doctorName }}
                   </p>
                 </ion-label>
-                <ion-note slot="end">{{ rupees(b.grandTotalPaise) }}</ion-note>
-                <ion-chip slot="end" [color]="statusColor(b)">{{ statusLabel(b) }}</ion-chip>
+                <span class="amount huda-mono" slot="end">{{ rupees(b.grandTotalPaise) }}</span>
+                <huda-badge slot="end" [label]="statusLabel(b)" [variant]="badge(b)"></huda-badge>
               </ion-item>
             }
           </ion-list>
-        }
-        <ion-infinite-scroll (ionInfinite)="loadMore($any($event))">
-          <ion-infinite-scroll-content></ion-infinite-scroll-content>
-        </ion-infinite-scroll>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+        </div>
+      }
+    </div>
+
+    <ion-infinite-scroll (ionInfinite)="loadMore($any($event))">
+      <ion-infinite-scroll-content></ion-infinite-scroll-content>
+    </ion-infinite-scroll>
+  </div>
 </ion-content>

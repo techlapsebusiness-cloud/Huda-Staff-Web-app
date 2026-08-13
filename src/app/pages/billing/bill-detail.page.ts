@@ -7,13 +7,15 @@ import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Bill, PERMISSIONS, Payment } from '../../core/models';
+import { HudaBadgeComponent, HudaPageHeaderComponent } from '../../shared/ui';
 import { RecordPaymentModal } from './record-payment.modal';
 
 @Component({
   selector: 'app-bill-detail',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, HudaPageHeaderComponent, HudaBadgeComponent],
   templateUrl: './bill-detail.page.html',
+  styleUrls: ['./bill-detail.page.scss'],
 })
 export class BillDetailPage implements OnInit {
   billId = '';

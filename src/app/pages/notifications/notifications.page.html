@@ -1,57 +1,47 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Notifications</ion-title>
-    <ion-buttons slot="end">
+<ion-content class="huda-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Notifications"
+      subtitle="Bookings, stock, and message alerts"
+      eyebrow="Inbox"
+    >
       <ion-button
+        class="huda-btn-primary"
         (click)="notifications.markAllRead()"
         [disabled]="notifications.unreadCount() === 0"
       >
         Mark all read
       </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+    </huda-page-header>
 
-<ion-content>
-  <ion-refresher slot="fixed" (ionRefresh)="refresh($any($event))">
-    <ion-refresher-content></ion-refresher-content>
-  </ion-refresher>
-
-  <ion-grid>
-    <ion-row class="ion-justify-content-center">
-      <ion-col size="12" size-lg="8">
-        @if (notifications.items().length === 0) {
-          <ion-card>
-            <ion-card-content class="ion-text-center">
-              You're all caught up. Online bookings, low-stock alerts and failed messages appear
-              here.
-            </ion-card-content>
-          </ion-card>
-        } @else {
-          <ion-list>
-            @for (n of notifications.items(); track n.id) {
-              <ion-item button (click)="open(n)" [detail]="!n.readAt">
-                <ion-icon
-                  slot="start"
-                  [name]="icon(n.type)"
-                  [color]="n.readAt ? 'medium' : 'primary'"
-                ></ion-icon>
-                <ion-label [class.ion-text-wrap]="true">
-                  <h2>{{ n.title }}</h2>
-                  <p>{{ n.body }}</p>
-                </ion-label>
-                <ion-note slot="end">{{ n.createdAt | date: 'short' }}</ion-note>
-                @if (!n.readAt) {
-                  <ion-badge slot="end" color="danger">new</ion-badge>
-                }
-              </ion-item>
-            }
-          </ion-list>
-        }
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+    <div class="huda-card">
+      @if (notifications.items().length === 0) {
+        <huda-empty-state
+          title="You're all caught up"
+          body="Online bookings, low-stock alerts and failed messages appear here."
+          icon="notifications-outline"
+        ></huda-empty-state>
+      } @else {
+        <ion-list lines="full" class="huda-table">
+          @for (n of notifications.items(); track n.id) {
+            <ion-item button (click)="open(n)" [detail]="!n.readAt" [class.unread]="!n.readAt">
+              <ion-icon slot="start" [name]="icon(n.type)" [color]="n.readAt ? 'medium' : 'primary'"></ion-icon>
+              <ion-label [class.ion-text-wrap]="true">
+                <h2>{{ n.title }}</h2>
+                <p>{{ n.body }}</p>
+              </ion-label>
+              <span class="meta huda-mono" slot="end">{{ n.createdAt | date: 'short' }}</span>
+              @if (!n.readAt) {
+                <span class="huda-badge danger" slot="end">new</span>
+              }
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </div>
+  </div>
 </ion-content>

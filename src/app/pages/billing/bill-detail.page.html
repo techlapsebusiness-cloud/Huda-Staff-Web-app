@@ -1,164 +1,150 @@
-<ion-header>
+<ion-header class="huda-ion-header">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button defaultHref="/billing"></ion-back-button>
+      <ion-back-button defaultHref="/billing" text=""></ion-back-button>
     </ion-buttons>
-    <ion-title>
-      @if (bill?.billNumber) {
-        Bill #{{ bill?.billNumber }}
-      } @else {
-        Bill
-      }
-    </ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  @if (loading) {
-    <ion-grid>
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-md="8">
-          <ion-card>
-            <ion-card-content>
-              <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
-              <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  } @else if (bill) {
-    <ion-grid>
-      <ion-row>
-        <ion-col size="12" size-lg="7">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-subtitle>
-                {{ bill.status.replace('_', ' ') }}
-                @if (bill.status === 'issued') {
-                  · {{ bill.paymentStatus ?? 'unpaid' }}
-                }
-              </ion-card-subtitle>
-              <ion-card-title>{{ bill.patientName || 'Unknown patient' }}</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              <p>
-                {{ bill.appointmentWorkDate }}
-                @if (bill.appointmentToken) {
-                  · Token #{{ bill.appointmentToken }}
-                }
-                · {{ bill.doctorName }}
-              </p>
-              <ion-list>
-                @for (li of bill.lineItems; track $index) {
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    @if (loading) {
+      <div class="huda-card huda-card-pad">
+        <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 35%"></ion-skeleton-text>
+      </div>
+    } @else if (bill) {
+      <huda-page-header
+        [title]="bill.billNumber ? 'Bill #' + bill.billNumber : 'Bill'"
+        [subtitle]="(bill.patientName || 'Unknown patient') + ' · ' + bill.appointmentWorkDate"
+        eyebrow="Billing"
+      >
+        @if (bill.status === 'pending_review') {
+          <ion-button class="huda-btn-primary" (click)="approveAndIssue()" [disabled]="acting">
+            <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
+            Approve &amp; issue
+          </ion-button>
+        } @else if (bill.status === 'issued' && remainingPaise > 0 && canRecordPayments) {
+          <ion-button class="huda-btn-primary" (click)="recordPayment()">
+            <ion-icon slot="start" name="cash-outline"></ion-icon>
+            Record payment
+          </ion-button>
+        }
+      </huda-page-header>
+
+      <div class="detail-layout">
+        <div class="huda-card">
+          <div class="huda-card-pad">
+            <div class="status-row">
+              <huda-badge
+                [label]="bill.status.replace('_', ' ')"
+                [variant]="bill.status === 'void' ? 'neutral' : bill.status === 'pending_review' ? 'warning' : 'info'"
+              ></huda-badge>
+              @if (bill.status === 'issued') {
+                <huda-badge
+                  [label]="bill.paymentStatus ?? 'unpaid'"
+                  [variant]="bill.paymentStatus === 'paid' ? 'success' : bill.paymentStatus === 'partial' ? 'warning' : 'info'"
+                ></huda-badge>
+              }
+            </div>
+            <h2 class="huda-card-title">{{ bill.patientName || 'Unknown patient' }}</h2>
+            <p class="muted">
+              {{ bill.appointmentWorkDate }}
+              @if (bill.appointmentToken) {
+                · Token <span class="huda-mono">#{{ bill.appointmentToken }}</span>
+              }
+              · {{ bill.doctorName }}
+            </p>
+          </div>
+          <ion-list lines="full" class="huda-table">
+            @for (li of bill.lineItems; track $index) {
+              <ion-item>
+                <ion-label>
+                  <h3>{{ li.description }}</h3>
+                  <p class="huda-mono">{{ li.quantity }} × {{ rupees(li.unitPricePaise) }}</p>
+                </ion-label>
+                <span class="huda-mono" slot="end">{{ rupees(li.amountPaise) }}</span>
+              </ion-item>
+            }
+            <ion-item>
+              <ion-label>Subtotal</ion-label>
+              <span class="huda-mono" slot="end">{{ rupees(bill.subtotalPaise) }}</span>
+            </ion-item>
+            @if (bill.cgstPaise || bill.sgstPaise) {
+              <ion-item>
+                <ion-label>CGST + SGST</ion-label>
+                <span class="huda-mono" slot="end">{{ rupees(bill.cgstPaise + bill.sgstPaise) }}</span>
+              </ion-item>
+            }
+            @if (bill.igstPaise) {
+              <ion-item>
+                <ion-label>IGST</ion-label>
+                <span class="huda-mono" slot="end">{{ rupees(bill.igstPaise) }}</span>
+              </ion-item>
+            }
+            @if (bill.roundOffPaise) {
+              <ion-item>
+                <ion-label>Round off</ion-label>
+                <span class="huda-mono" slot="end">{{ rupees(bill.roundOffPaise) }}</span>
+              </ion-item>
+            }
+            <ion-item>
+              <ion-label><strong>Grand total</strong></ion-label>
+              <strong class="huda-mono" slot="end">{{ rupees(bill.grandTotalPaise) }}</strong>
+            </ion-item>
+          </ion-list>
+        </div>
+
+        <aside class="rail">
+          <div class="huda-card huda-card-pad huda-rail summary">
+            <div class="huda-eyebrow">Summary</div>
+            <div class="due huda-mono">{{ rupees(remainingPaise) }}</div>
+            <p class="muted">Remaining due</p>
+            @if (bill.status === 'issued' && remainingPaise === 0) {
+              <span class="huda-badge success">Fully paid</span>
+            }
+            @if (bill.status !== 'void') {
+              <ion-button expand="block" class="huda-btn-ghost danger" (click)="voidBill()">
+                <ion-icon slot="start" name="trash-outline"></ion-icon>
+                Void bill
+              </ion-button>
+            }
+            @if (bill.pdf?.fileUrl; as pdfUrl) {
+              <ion-button expand="block" fill="clear" [href]="pdfUrl" target="_blank">
+                <ion-icon slot="start" name="document-outline"></ion-icon>
+                Open PDF
+              </ion-button>
+            }
+          </div>
+
+          <div class="huda-card">
+            <div class="huda-card-pad">
+              <h2 class="huda-card-title">Payments</h2>
+            </div>
+            @if (payments.length === 0) {
+              <p class="muted pad">No payments recorded yet.</p>
+            } @else {
+              <ion-list lines="full">
+                @for (p of payments; track p.id) {
                   <ion-item>
+                    <ion-icon
+                      slot="start"
+                      [name]="p.method === 'cash' ? 'cash-outline' : 'card-outline'"
+                    ></ion-icon>
                     <ion-label>
-                      <h3>{{ li.description }}</h3>
-                      <p>{{ li.quantity }} × {{ rupees(li.unitPricePaise) }}</p>
+                      <h3>{{ p.method.toUpperCase() }} · {{ p.paidDate }}</h3>
+                      @if (p.reference) {
+                        <p>Ref: {{ p.reference }}</p>
+                      }
                     </ion-label>
-                    <ion-note slot="end">{{ rupees(li.amountPaise) }}</ion-note>
+                    <span class="huda-mono" slot="end">{{ rupees(p.amountPaise) }}</span>
                   </ion-item>
                 }
-                <ion-item>
-                  <ion-label>Subtotal</ion-label>
-                  <ion-note slot="end">{{ rupees(bill.subtotalPaise) }}</ion-note>
-                </ion-item>
-                @if (bill.cgstPaise || bill.sgstPaise) {
-                  <ion-item>
-                    <ion-label>CGST + SGST</ion-label>
-                    <ion-note slot="end">{{ rupees(bill.cgstPaise + bill.sgstPaise) }}</ion-note>
-                  </ion-item>
-                }
-                @if (bill.igstPaise) {
-                  <ion-item>
-                    <ion-label>IGST</ion-label>
-                    <ion-note slot="end">{{ rupees(bill.igstPaise) }}</ion-note>
-                  </ion-item>
-                }
-                @if (bill.roundOffPaise) {
-                  <ion-item>
-                    <ion-label>Round off</ion-label>
-                    <ion-note slot="end">{{ rupees(bill.roundOffPaise) }}</ion-note>
-                  </ion-item>
-                }
-                <ion-item>
-                  <ion-label><strong>Grand total</strong></ion-label>
-                  <ion-note slot="end"><strong>{{ rupees(bill.grandTotalPaise) }}</strong></ion-note>
-                </ion-item>
               </ion-list>
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-
-        <ion-col size="12" size-lg="5">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Actions</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              @if (bill.status === 'pending_review') {
-                <ion-button expand="block" (click)="approveAndIssue()" [disabled]="acting">
-                  <ion-icon slot="start" name="checkmark-done-outline"></ion-icon>
-                  Approve &amp; issue
-                </ion-button>
-              }
-              @if (bill.status === 'issued' && remainingPaise > 0 && canRecordPayments) {
-                <ion-button expand="block" (click)="recordPayment()">
-                  <ion-icon slot="start" name="cash-outline"></ion-icon>
-                  Record payment ({{ rupees(remainingPaise) }} due)
-                </ion-button>
-              }
-              @if (bill.status === 'issued' && remainingPaise === 0) {
-                <ion-chip color="success">
-                  <ion-icon name="checkmark-circle-outline"></ion-icon>
-                  <ion-label>Fully paid</ion-label>
-                </ion-chip>
-              }
-              @if (bill.status !== 'void') {
-                <ion-button expand="block" fill="outline" color="danger" (click)="voidBill()">
-                  <ion-icon slot="start" name="trash-outline"></ion-icon>
-                  Void bill
-                </ion-button>
-              }
-              @if (bill.pdf?.fileUrl; as pdfUrl) {
-                <ion-button expand="block" fill="clear" [href]="pdfUrl" target="_blank">
-                  <ion-icon slot="start" name="document-outline"></ion-icon>
-                  Open PDF
-                </ion-button>
-              }
-            </ion-card-content>
-          </ion-card>
-
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>Payments</ion-card-title>
-            </ion-card-header>
-            <ion-card-content>
-              @if (payments.length === 0) {
-                <ion-note>No payments recorded yet.</ion-note>
-              } @else {
-                <ion-list>
-                  @for (p of payments; track p.id) {
-                    <ion-item>
-                      <ion-icon
-                        slot="start"
-                        [name]="p.method === 'cash' ? 'cash-outline' : 'card-outline'"
-                      ></ion-icon>
-                      <ion-label>
-                        <h3>{{ p.method.toUpperCase() }} · {{ p.paidDate }}</h3>
-                        @if (p.reference) {
-                          <p>Ref: {{ p.reference }}</p>
-                        }
-                      </ion-label>
-                      <ion-note slot="end">{{ rupees(p.amountPaise) }}</ion-note>
-                    </ion-item>
-                  }
-                </ion-list>
-              }
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  }
+            }
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
 </ion-content>

@@ -1,75 +1,73 @@
-<ion-content>
-  <ion-grid fixed style="height: 100%">
-    <ion-row class="ion-justify-content-center ion-align-items-center" style="height: 100%">
-      <ion-col size="12" size-md="6" size-lg="4">
-        <ion-card>
-          <ion-card-header>
-            <ion-card-title>Staff Panel</ion-card-title>
-            <ion-card-subtitle>Sign in to your clinic</ion-card-subtitle>
-          </ion-card-header>
-          <ion-card-content>
-            <ion-segment [(ngModel)]="mode">
-              <ion-segment-button value="email">
-                <ion-label>Email</ion-label>
-              </ion-segment-button>
-              <ion-segment-button value="clinic">
-                <ion-label>Clinic login</ion-label>
-              </ion-segment-button>
-            </ion-segment>
+<ion-content class="huda-auth-bg">
+  <div class="auth-wrap">
+    <div class="auth-card huda-card">
+      <div class="brand-mark">H</div>
+      <h1>HUDA Staff</h1>
+      <p class="sub">Sign in to your clinic front desk</p>
 
-            <form (ngSubmit)="submit()">
-              @if (mode === 'email') {
-                <ion-input
-                  label="Email"
-                  labelPlacement="stacked"
-                  type="email"
-                  [(ngModel)]="email"
-                  name="email"
-                  autocomplete="email"
-                  required
-                ></ion-input>
-              } @else {
-                <ion-input
-                  label="Clinic ID"
-                  labelPlacement="stacked"
-                  [(ngModel)]="clinicSlug"
-                  name="clinicSlug"
-                  required
-                ></ion-input>
-                <ion-input
-                  label="Username"
-                  labelPlacement="stacked"
-                  [(ngModel)]="username"
-                  name="username"
-                  required
-                ></ion-input>
-              }
-              <ion-input
-                label="Password"
-                labelPlacement="stacked"
-                type="password"
-                [(ngModel)]="password"
-                name="password"
-                autocomplete="current-password"
-                required
-              ></ion-input>
+      <ion-segment [(ngModel)]="mode" class="huda-segment auth-segment">
+        <ion-segment-button value="email">
+          <ion-label>Email</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="clinic">
+          <ion-label>Clinic login</ion-label>
+        </ion-segment-button>
+      </ion-segment>
 
-              <ion-button
-                expand="block"
-                type="submit"
-                class="ion-margin-top"
-                [disabled]="loading || !password"
-              >
-                @if (loading) {
-                  <ion-spinner name="crescent"></ion-spinner>
-                } @else {
-                  Sign in
-                }
-              </ion-button>
-            </form>
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    </ion-row>
-  </ion-grid>
+      <form (ngSubmit)="submit()">
+        @if (mode === 'email') {
+          <label class="huda-field-label">Email</label>
+          <ion-input
+            class="huda-input"
+            fill="outline"
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            autocomplete="email"
+            required
+          ></ion-input>
+        } @else {
+          <label class="huda-field-label">Clinic ID</label>
+          <ion-input
+            class="huda-input"
+            fill="outline"
+            [(ngModel)]="clinicSlug"
+            name="clinicSlug"
+            required
+          ></ion-input>
+          <label class="huda-field-label">Username</label>
+          <ion-input
+            class="huda-input"
+            fill="outline"
+            [(ngModel)]="username"
+            name="username"
+            required
+          ></ion-input>
+        }
+        <label class="huda-field-label">Password</label>
+        <ion-input
+          class="huda-input"
+          fill="outline"
+          type="password"
+          [(ngModel)]="password"
+          name="password"
+          autocomplete="current-password"
+          required
+        ></ion-input>
+
+        <ion-button
+          expand="block"
+          type="submit"
+          class="huda-btn-primary"
+          [disabled]="loading || !password"
+        >
+          @if (loading) {
+            <ion-spinner name="crescent"></ion-spinner>
+          } @else {
+            Sign in
+          }
+        </ion-button>
+      </form>
+    </div>
+  </div>
 </ion-content>

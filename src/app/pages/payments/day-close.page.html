@@ -1,82 +1,69 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-menu-button></ion-menu-button>
-    </ion-buttons>
-    <ion-title>Payments · Day-close</ion-title>
-  </ion-toolbar>
-  <ion-toolbar>
-    <ion-item lines="none">
-      <ion-input label="Date" type="date" [(ngModel)]="date" (ionChange)="load()"></ion-input>
-    </ion-item>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="huda-page">
+  <div class="huda-page-pad">
+    <huda-page-header
+      title="Payments"
+      subtitle="Reconcile collections and lock the day"
+      eyebrow="Day-close"
+    >
+      @if (summary && !summary.locked) {
+        <ion-button class="huda-btn-primary ink" (click)="confirmClose()" [disabled]="closing">
+          <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
+          Close day
+        </ion-button>
+      }
+    </huda-page-header>
 
-<ion-content>
-  <ion-grid>
+    <div class="date-bar huda-card huda-card-pad">
+      <ion-input
+        fill="outline"
+        label="Date"
+        type="date"
+        [(ngModel)]="date"
+        (ionChange)="load()"
+      ></ion-input>
+    </div>
+
     @if (loading) {
-      <ion-row>
+      <div class="huda-kpi-strip">
         @for (i of [1, 2, 3, 4]; track i) {
-          <ion-col size="12" size-md="6" size-lg="3">
-            <ion-card>
-              <ion-card-content>
-                <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
-                <ion-skeleton-text animated style="width: 30%"></ion-skeleton-text>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
+          <div class="huda-kpi-tile">
+            <ion-skeleton-text animated style="width: 60%"></ion-skeleton-text>
+            <ion-skeleton-text animated style="width: 40%; height: 28px"></ion-skeleton-text>
+          </div>
         }
-      </ion-row>
+      </div>
     } @else if (summary) {
-      <ion-row>
+      <div class="huda-kpi-strip">
         @for (m of methods; track m.key) {
-          <ion-col size="12" size-md="6" size-lg="3">
-            <ion-card>
-              <ion-card-header>
-                <ion-card-subtitle>
-                  <ion-icon [name]="m.icon"></ion-icon>
-                  {{ m.label }}
-                </ion-card-subtitle>
-                <ion-card-title>{{ rupees(summary.totalsByMethod[m.key] || 0) }}</ion-card-title>
-              </ion-card-header>
-            </ion-card>
-          </ion-col>
+          <div class="huda-kpi-tile">
+            <div class="label">
+              <ion-icon [name]="m.icon"></ion-icon>
+              {{ m.label }}
+            </div>
+            <div class="huda-kpi huda-mono">{{ rupees(summary.totalsByMethod[m.key] || 0) }}</div>
+          </div>
         }
-      </ion-row>
+      </div>
 
-      <ion-row class="ion-justify-content-center">
-        <ion-col size="12" size-md="8" size-lg="6">
-          <ion-card>
-            <ion-card-header>
-              <ion-card-title>{{ rupees(summary.totalPaise) }} total</ion-card-title>
-              <ion-card-subtitle>
-                {{ summary.paymentCount }} payments on {{ summary.date }}
-              </ion-card-subtitle>
-            </ion-card-header>
-            <ion-card-content>
-              @if (summary.locked) {
-                <ion-chip color="success">
-                  <ion-icon name="lock-closed-outline"></ion-icon>
-                  <ion-label>
-                    Day closed
-                    @if (summary.lockedAt) {
-                      at {{ summary.lockedAt | date: 'short' }}
-                    }
-                  </ion-label>
-                </ion-chip>
-              } @else {
-                <ion-button expand="block" color="danger" (click)="confirmClose()" [disabled]="closing">
-                  <ion-icon slot="start" name="lock-closed-outline"></ion-icon>
-                  Close day {{ date }}
-                </ion-button>
-                <ion-note>
-                  Count the drawer and reconcile against the totals above before locking.
-                </ion-note>
-              }
-            </ion-card-content>
-          </ion-card>
-        </ion-col>
-      </ion-row>
+      <div class="huda-inverse close-band">
+        <div class="huda-eyebrow" style="color: rgba(255, 255, 255, 0.55)">Day total</div>
+        <div class="token huda-mono">{{ rupees(summary.totalPaise) }}</div>
+        <p class="muted">
+          {{ summary.paymentCount }} payments on {{ summary.date }}
+        </p>
+        @if (summary.locked) {
+          <span class="huda-badge success">
+            Day closed
+            @if (summary.lockedAt) {
+              · {{ summary.lockedAt | date: 'short' }}
+            }
+          </span>
+        } @else {
+          <p class="muted">
+            Count the drawer and reconcile against the totals above before locking.
+          </p>
+        }
+      </div>
     }
-  </ion-grid>
+  </div>
 </ion-content>

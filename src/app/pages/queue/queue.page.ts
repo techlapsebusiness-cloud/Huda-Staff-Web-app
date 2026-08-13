@@ -6,6 +6,10 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiService } from '../../core/api.service';
 import { Appointment, QueueSnapshot } from '../../core/models';
+import {
+  HudaEmptyStateComponent,
+  HudaPageHeaderComponent,
+} from '../../shared/ui';
 import { QrScannerModal } from './qr-scanner.modal';
 
 interface ProviderOption {
@@ -18,8 +22,9 @@ const POLL_MS = 5000;
 @Component({
   selector: 'app-queue',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonicModule],
+  imports: [CommonModule, FormsModule, IonicModule, HudaPageHeaderComponent, HudaEmptyStateComponent],
   templateUrl: './queue.page.html',
+  styleUrls: ['./queue.page.scss'],
 })
 export class QueuePage implements OnInit, OnDestroy {
   snapshot: QueueSnapshot | null = null;

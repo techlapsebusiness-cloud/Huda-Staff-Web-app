@@ -155,7 +155,7 @@ interface Slot {
 
             <ion-button
               expand="block"
-              class="ion-margin-top"
+              class="huda-btn-primary ion-margin-top"
               [disabled]="saving || !canSave()"
               (click)="save()"
             >

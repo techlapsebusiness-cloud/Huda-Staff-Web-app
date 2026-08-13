@@ -4,12 +4,14 @@ import { Router } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { NotificationsService } from '../../core/notifications.service';
 import { AppNotification } from '../../core/models';
+import { HudaEmptyStateComponent, HudaPageHeaderComponent } from '../../shared/ui';
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, HudaPageHeaderComponent, HudaEmptyStateComponent],
   templateUrl: './notifications.page.html',
+  styleUrls: ['./notifications.page.scss'],
 })
 export class NotificationsPage implements OnInit {
   constructor(public notifications: NotificationsService, private router: Router) {}

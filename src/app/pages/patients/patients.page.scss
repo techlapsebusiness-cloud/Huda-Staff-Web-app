@@ -1,0 +1,19 @@
+.filters {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 720px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.meta-note {
+  padding: 12px 20px 16px;
+  font-size: 12px;
+  color: var(--text-faint);
+}

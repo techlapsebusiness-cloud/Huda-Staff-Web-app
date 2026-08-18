@@ -49,7 +49,8 @@
             </div>
             <h2 class="huda-card-title">{{ bill.patientName || 'Unknown patient' }}</h2>
             <p class="muted">
-              {{ bill.appointmentWorkDate }}
+              {{ bill.type === 'pharmacy' ? 'Medicines' : 'Consultation' }}
+              · {{ bill.appointmentWorkDate }}
               @if (bill.appointmentToken) {
                 · Token <span class="huda-mono">#{{ bill.appointmentToken }}</span>
               }

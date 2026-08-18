@@ -66,23 +66,42 @@
             <div class="col-head">Token · Patient · Slot</div>
             <ion-list lines="full">
               @for (a of appointments; track a.id) {
-                <ion-item button (click)="openActions(a)">
-                  <huda-avatar slot="start" [name]="a.patientName"></huda-avatar>
-                  <ion-label>
-                    <h2>{{ a.patientName }}</h2>
-                    <p>
-                      <span class="huda-mono">#{{ a.tokenNumber }}</span>
-                      · {{ a.startTime }}–{{ a.endTime }} · {{ a.doctorName }} · {{ a.reason }}
-                    </p>
-                  </ion-label>
+                <ion-item>
+                  <a
+                    class="row-main"
+                    [routerLink]="['/patients', a.patientId]"
+                    [attr.aria-label]="'Open chart for ' + a.patientName"
+                  >
+                    <huda-avatar [name]="a.patientName"></huda-avatar>
+                    <ion-label>
+                      <h2>{{ a.patientName }}</h2>
+                      <p>
+                        <span class="huda-mono">#{{ a.tokenNumber }}</span>
+                        · {{ a.startTime }}–{{ a.endTime }} · {{ a.doctorName }} · {{ a.reason }}
+                      </p>
+                    </ion-label>
+                  </a>
                   @if (a.source === 'online') {
-                    <ion-icon name="globe-outline" color="primary"></ion-icon>
+                    <ion-icon
+                      class="source-icon"
+                      name="globe-outline"
+                      color="primary"
+                      aria-hidden="true"
+                    ></ion-icon>
                   }
                   <huda-badge
                     slot="end"
                     [label]="a.status"
                     [variant]="badge(a.status)"
                   ></huda-badge>
+                  <button
+                    type="button"
+                    class="row-more"
+                    aria-label="Appointment actions"
+                    (click)="openActions($event, a)"
+                  >
+                    <ion-icon name="ellipsis-vertical"></ion-icon>
+                  </button>
                 </ion-item>
               }
             </ion-list>

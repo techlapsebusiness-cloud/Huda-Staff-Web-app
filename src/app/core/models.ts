@@ -126,6 +126,7 @@ export interface Bill {
   id: string;
   appointmentId: string | null;
   patientId: string | null;
+  type?: 'consultation' | 'pharmacy';
   status: 'pending_review' | 'issued' | 'void';
   billingIncomplete: boolean;
   lineItems: BillLineItem[];

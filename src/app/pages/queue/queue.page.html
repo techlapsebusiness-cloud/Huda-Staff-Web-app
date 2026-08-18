@@ -29,7 +29,7 @@
       <div class="huda-card huda-card-pad checkin">
         <h2 class="huda-card-title">Check in a patient</h2>
         <ion-searchbar
-          placeholder="Filter today's appointments"
+          placeholder="Name, phone, or token"
           debounce="250"
           (ionInput)="onSearchInput($any($event))"
         ></ion-searchbar>
@@ -42,7 +42,7 @@
                 <span class="huda-badge info huda-mono" slot="start">#{{ c.tokenNumber }}</span>
                 <ion-label>
                   <h2>{{ c.patientName }}</h2>
-                  <p>{{ c.startTime }} · {{ c.status }}</p>
+                  <p>{{ c.startTime }} · {{ c.doctorName }} · {{ c.status }}</p>
                 </ion-label>
                 <ion-icon slot="end" name="log-in-outline"></ion-icon>
               </ion-item>

@@ -33,7 +33,7 @@ import {
 export class BillingPage implements OnInit {
   bills: Bill[] = [];
   meta: ListMeta | null = null;
-  status: '' | 'pending_review' | 'issued' | 'void' = 'pending_review';
+  status: '' | 'pending_review' | 'issued' | 'void' | 'to_collect' = 'to_collect';
   page = 1;
   loading = false;
 
@@ -50,12 +50,23 @@ export class BillingPage implements OnInit {
     }
     this.loading = true;
     try {
+      const params: {
+        page: number;
+        limit: number;
+        status?: string;
+        paymentStatus?: string;
+      } = {
+        page: this.page,
+        limit: 25,
+      };
+      if (this.status === 'to_collect') {
+        params.status = 'issued';
+        params.paymentStatus = 'unpaid,partial';
+      } else if (this.status) {
+        params.status = this.status;
+      }
       const res = await firstValueFrom(
-        this.api.get<{ data: Bill[]; meta: ListMeta }>('/bills', {
-          status: this.status,
-          page: this.page,
-          limit: 25,
-        })
+        this.api.get<{ data: Bill[]; meta: ListMeta }>('/bills', params)
       );
       this.bills = reset ? res.data : [...this.bills, ...res.data];
       this.meta = res.meta;
@@ -99,6 +110,14 @@ export class BillingPage implements OnInit {
   statusLabel(bill: Bill): string {
     if (bill.status !== 'issued') return bill.status.replace('_', ' ');
     return `issued · ${bill.paymentStatus ?? 'unpaid'}`;
+  }
+
+  remaining(bill: Bill): number {
+    return Math.max(0, bill.grandTotalPaise - (bill.amountPaidPaise ?? 0));
+  }
+
+  typeLabel(bill: Bill): string {
+    return bill.type === 'pharmacy' ? 'Medicines' : 'Consultation';
   }
 
   badge(bill: Bill) {

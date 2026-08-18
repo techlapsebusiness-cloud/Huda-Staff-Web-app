@@ -2,7 +2,7 @@
   <div class="huda-page-pad">
     <huda-page-header
       title="Billing"
-      subtitle="Review drafts, issued bills, and payment status"
+      subtitle="Collect issued bills, review drafts, and track payment status"
       eyebrow="Ledger"
     >
       <ion-button class="huda-btn-primary" routerLink="/payments">
@@ -12,6 +12,9 @@
     </huda-page-header>
 
     <ion-segment class="huda-segment status-seg" [(ngModel)]="status" (ionChange)="load(true)">
+      <ion-segment-button value="to_collect">
+        <ion-label>To collect</ion-label>
+      </ion-segment-button>
       <ion-segment-button value="pending_review">
         <ion-label>Pending</ion-label>
       </ion-segment-button>
@@ -41,7 +44,7 @@
       } @else if (bills.length === 0) {
         <huda-empty-state
           title="No bills in this view"
-          body="Draft bills appear when a consultation is completed."
+          body="Issued unpaid bills and consultation drafts appear here."
           icon="receipt-outline"
         ></huda-empty-state>
       } @else {
@@ -54,13 +57,14 @@
                 <ion-label>
                   <h2>{{ b.patientName || 'Unknown patient' }}</h2>
                   <p>
+                    {{ typeLabel(b) }}
                     @if (b.billNumber) {
-                      <span class="huda-mono">Bill #{{ b.billNumber }}</span> ·
+                      · <span class="huda-mono">Bill #{{ b.billNumber }}</span>
                     }
-                    {{ b.appointmentWorkDate }} · {{ b.doctorName }}
+                    · {{ b.appointmentWorkDate }}
                   </p>
                 </ion-label>
-                <span class="amount huda-mono" slot="end">{{ rupees(b.grandTotalPaise) }}</span>
+                <span class="amount huda-mono" slot="end">{{ rupees(b.status === 'issued' ? remaining(b) : b.grandTotalPaise) }}</span>
                 <huda-badge slot="end" [label]="statusLabel(b)" [variant]="badge(b)"></huda-badge>
               </ion-item>
             }

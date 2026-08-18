@@ -1,12 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import {
-  ActionSheetController,
   AlertController,
   IonicModule,
   ModalController,
+  PopoverController,
   ToastController,
 } from '@ionic/angular';
 import { firstValueFrom } from 'rxjs';
@@ -20,10 +20,21 @@ import {
   hudaStatusBadge,
 } from '../../shared/ui';
 import { AppointmentFormModal } from './appointment-form.modal';
+import {
+  AppointmentAction,
+  AppointmentActionsPopover,
+} from './appointment-actions.popover';
 
 interface ProviderOption {
   id: string;
   displayName: string;
+}
+
+function toLocalDateString(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 @Component({
@@ -45,16 +56,17 @@ interface ProviderOption {
 export class AppointmentsPage implements OnInit {
   appointments: Appointment[] = [];
   providers: ProviderOption[] = [];
-  date = new Date().toISOString().slice(0, 10);
+  date = toLocalDateString(new Date());
   providerFilter = '';
   loading = false;
 
   constructor(
     private api: ApiService,
     private modalCtrl: ModalController,
-    private actionSheet: ActionSheetController,
+    private popoverCtrl: PopoverController,
     private alertCtrl: AlertController,
-    private toast: ToastController
+    private toast: ToastController,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -97,65 +109,61 @@ export class AppointmentsPage implements OnInit {
   }
 
   shiftDay(delta: number): void {
-    const d = new Date(`${this.date}T00:00:00`);
-    d.setDate(d.getDate() + delta);
-    this.date = d.toISOString().slice(0, 10);
+    const [year, month, day] = this.date.split('-').map(Number);
+    this.date = toLocalDateString(new Date(year, month - 1, day + delta));
     void this.load();
   }
 
   async openCreate(): Promise<void> {
-    const modal = await this.modalCtrl.create({ component: AppointmentFormModal });
+    const modal = await this.modalCtrl.create({
+      component: AppointmentFormModal,
+      cssClass: 'huda-dialog',
+    });
     await modal.present();
     const { role } = await modal.onWillDismiss();
     if (role === 'saved') await this.load();
   }
 
-  async openActions(appt: Appointment): Promise<void> {
-    const buttons: NonNullable<
-      NonNullable<Parameters<ActionSheetController['create']>[0]>['buttons']
-    > = [];
-    if (['scheduled', 'confirmed'].includes(appt.status)) {
-      buttons.push(
-        {
-          text: 'Reschedule',
-          handler: () => {
-            void this.reschedule(appt);
-          },
-        },
-        {
-          text: 'Mark confirmed',
-          handler: () => {
-            void this.setStatus(appt, 'confirmed');
-          },
-        },
-        {
-          text: 'Cancel appointment',
-          role: 'destructive',
-          handler: () => {
-            void this.cancelWithReason(appt, 'cancelled');
-          },
-        },
-        {
-          text: 'Mark no-show',
-          role: 'destructive',
-          handler: () => {
-            void this.cancelWithReason(appt, 'no-show');
-          },
-        }
-      );
-    }
-    buttons.push({ text: 'Close', role: 'cancel' });
-    const sheet = await this.actionSheet.create({
-      header: `#${appt.tokenNumber} ${appt.patientName} · ${appt.startTime}`,
-      buttons,
+  async openActions(ev: Event, appt: Appointment): Promise<void> {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const target = (ev.currentTarget as HTMLElement) ?? (ev.target as HTMLElement);
+    const popover = await this.popoverCtrl.create({
+      component: AppointmentActionsPopover,
+      componentProps: { appt },
+      event: { target } as unknown as Event,
+      side: 'bottom',
+      alignment: 'end',
+      dismissOnSelect: true,
+      cssClass: 'huda-popover',
     });
-    await sheet.present();
+    await popover.present();
+    const { data, role } = await popover.onWillDismiss<AppointmentAction>();
+    if (role !== 'action' || !data) return;
+    switch (data) {
+      case 'open-patient':
+        await this.router.navigate(['/patients', appt.patientId]);
+        break;
+      case 'reschedule':
+        await this.reschedule(appt);
+        break;
+      case 'confirm':
+        await this.setStatus(appt, 'confirmed');
+        break;
+      case 'cancel':
+        await this.cancelWithReason(appt, 'cancelled');
+        break;
+      case 'no-show':
+        await this.cancelWithReason(appt, 'no-show');
+        break;
+    }
   }
 
   private async reschedule(appt: Appointment): Promise<void> {
     const modal = await this.modalCtrl.create({
       component: AppointmentFormModal,
       componentProps: { appointment: appt },
+      cssClass: 'huda-dialog',
     });
     await modal.present();
     const { role } = await modal.onWillDismiss();

@@ -18,6 +18,14 @@ interface ProviderOption {
 }
 
 const POLL_MS = 5000;
+const CHECKIN_STATUSES = ['scheduled', 'confirmed'] as const;
+
+function toLocalDateString(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 @Component({
   selector: 'app-queue',
@@ -71,7 +79,7 @@ export class QueuePage implements OnInit, OnDestroy {
         ),
         firstValueFrom(
           this.api.get<{ data: Appointment[] }>('/appointments', {
-            workDate: new Date().toISOString().slice(0, 10),
+            workDate: toLocalDateString(new Date()),
             status: 'no-show',
             providerMembershipId: this.providerId,
             limit: 50,
@@ -122,21 +130,33 @@ export class QueuePage implements OnInit, OnDestroy {
   }
 
   private async loadCandidates(q: string): Promise<void> {
+    const workDate = toLocalDateString(new Date());
+    const term = q.trim();
     try {
-      const res = await firstValueFrom(
-        this.api.get<{ data: Appointment[] }>('/appointments', {
-          workDate: new Date().toISOString().slice(0, 10),
-          providerMembershipId: this.providerId,
-          limit: 100,
-          sort: 'tokenNumber',
-        })
+      const pages = await Promise.all(
+        CHECKIN_STATUSES.map((status) =>
+          firstValueFrom(
+            this.api.get<{ data: Appointment[] }>('/appointments', {
+              workDate,
+              status,
+              q: term || undefined,
+              limit: 50,
+              sort: 'tokenNumber',
+            })
+          )
+        )
       );
-      const term = q.trim().toLowerCase();
-      this.checkinCandidates = res.data.filter(
-        (a) =>
-          ['scheduled', 'confirmed'].includes(a.status) &&
-          (!term || a.patientName.toLowerCase().includes(term))
-      );
+      const seen = new Set<string>();
+      const merged: Appointment[] = [];
+      for (const page of pages) {
+        for (const a of page.data) {
+          if (seen.has(a.id)) continue;
+          seen.add(a.id);
+          merged.push(a);
+        }
+      }
+      merged.sort((a, b) => a.tokenNumber - b.tokenNumber);
+      this.checkinCandidates = merged;
     } catch {
       this.checkinCandidates = [];
     }
@@ -147,6 +167,9 @@ export class QueuePage implements OnInit, OnDestroy {
       await firstValueFrom(this.api.post('/queue/check-in', { appointmentId: appt.id }));
       await this.showToast(`#${appt.tokenNumber} ${appt.patientName} checked in.`, 'success');
       this.searchOpen = false;
+      if (appt.providerMembershipId && appt.providerMembershipId !== this.providerId) {
+        this.providerId = appt.providerMembershipId;
+      }
       await this.refresh();
     } catch (e) {
       const err = e as HttpErrorResponse;
@@ -160,12 +183,23 @@ export class QueuePage implements OnInit, OnDestroy {
     const { data, role } = await modal.onWillDismiss();
     if (role !== 'scanned' || !data) return;
     try {
-      await firstValueFrom(this.api.post('/queue/check-in', { qrToken: data }));
-      await this.showToast('Checked in via QR.', 'success');
+      const res = await firstValueFrom(
+        this.api.post<{ data: Appointment }>('/queue/check-in', { qrToken: String(data).trim() })
+      );
+      const appt = res.data;
+      await this.showToast(
+        appt?.tokenNumber
+          ? `#${appt.tokenNumber} ${appt.patientName} checked in.`
+          : 'Checked in via QR.',
+        'success'
+      );
+      if (appt?.providerMembershipId && appt.providerMembershipId !== this.providerId) {
+        this.providerId = appt.providerMembershipId;
+      }
       await this.refresh();
     } catch (e) {
       const err = e as HttpErrorResponse;
-      await this.showToast(err.error?.error?.message ?? 'QR check-in failed.', 'danger');
+      await this.showToast(err.error?.error?.message ?? 'QR check-in failed.', 'danger', 4500);
     }
   }
 
@@ -203,8 +237,12 @@ export class QueuePage implements OnInit, OnDestroy {
     }
   }
 
-  private async showToast(message: string, color: 'success' | 'danger'): Promise<void> {
-    const t = await this.toast.create({ message, duration: 2500, color });
+  private async showToast(
+    message: string,
+    color: 'success' | 'danger',
+    duration = 2500
+  ): Promise<void> {
+    const t = await this.toast.create({ message, duration, color });
     await t.present();
   }
 }

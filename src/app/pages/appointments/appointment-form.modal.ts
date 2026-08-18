@@ -30,10 +30,8 @@ interface Slot {
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content>
-      <ion-grid>
-        <ion-row class="ion-justify-content-center">
-          <ion-col size="12" size-md="10" size-lg="8">
+    <ion-content class="form-body">
+      <div class="form-pad">
             <!-- Step 1: patient -->
             @if (!appointment) {
               <ion-list>
@@ -138,7 +136,7 @@ interface Slot {
               <ion-grid>
                 <ion-row>
                   @for (s of slots; track s.startTime) {
-                    <ion-col size="4" size-md="3" size-lg="2">
+                    <ion-col size="4" size-md="3">
                       <ion-button
                         expand="block"
                         size="small"
@@ -161,11 +159,16 @@ interface Slot {
             >
               {{ appointment ? 'Save changes' : 'Book appointment' }}
             </ion-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      </div>
     </ion-content>
   `,
+  styles: [
+    `
+      .form-pad {
+        padding: 8px 16px 28px;
+      }
+    `,
+  ],
 })
 export class AppointmentFormModal implements OnInit {
   /** When set, the modal reschedules instead of creating. */

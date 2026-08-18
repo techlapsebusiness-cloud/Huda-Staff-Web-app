@@ -297,23 +297,25 @@ ion-segment.huda-segment {
 
 ion-segment.huda-segment ion-segment-button {
   --border-radius: var(--radius-pill);
-  --indicator-color: var(--brand);
-  /* md draws the indicator as a 2px underline, which would leave the checked
-     label white-on-white. Force the full-height pill the ios style uses. */
-  --indicator-height: 100%;
-  --indicator-box-shadow: none;
   --color: var(--text-muted);
   --color-checked: #fff;
+  /* The checked pill is painted by the host background. md anchors its
+     indicator to the bottom as a 2px underline, so stretching it cannot
+     put a fill behind the label and white-on-white is the result. */
+  --background-checked: var(--brand);
+  --indicator-color: transparent;
+  --indicator-box-shadow: none;
   --background-hover: var(--brand);
   --background-focused: var(--brand);
+  border-radius: var(--radius-pill);
   min-height: 34px;
   font-weight: 600;
   text-transform: none;
   font-size: 13px;
 }
 
-ion-segment.huda-segment ion-segment-button::part(indicator-background) {
-  border-radius: var(--radius-pill);
+ion-segment.huda-segment ion-segment-button::part(indicator) {
+  display: none;
 }
 
 /* Table-like lists §4.3 */
@@ -475,6 +477,21 @@ ion-modal {
   --border-radius: var(--radius-modal);
 }
 
+@media (min-width: 768px) {
+  ion-modal {
+    --width: min(640px, 92vw);
+    --height: min(780px, 90vh);
+    --box-shadow: var(--shadow-xl);
+  }
+}
+
+ion-modal.huda-dialog {
+  --width: min(640px, 92vw);
+  --height: min(780px, 90vh);
+  --border-radius: var(--radius-modal);
+  --box-shadow: var(--shadow-xl);
+}
+
 ion-modal ion-header ion-toolbar {
   --background: #fff;
   --border-width: 0;
@@ -487,6 +504,32 @@ ion-modal ion-title {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 19px;
+}
+
+/* Desktop: keep action sheets as a centered card, not a sliver on the floor. */
+@media (min-width: 768px) {
+  ion-action-sheet {
+    --width: min(440px, 92vw);
+    --max-width: 440px;
+  }
+
+  ion-action-sheet::part(wrapper) {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-modal);
+    overflow: hidden;
+    box-shadow: var(--shadow-xl);
+  }
+}
+
+ion-popover.huda-popover {
+  --width: 260px;
+  --box-shadow: var(--shadow-md);
+  --border-radius: 14px;
 }
 
 ion-searchbar {

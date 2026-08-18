@@ -15,6 +15,17 @@
   display: flex;
   align-items: center;
   gap: 4px;
+
+  ion-button {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  ion-input {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .muted {
@@ -25,4 +36,60 @@
 
 .live-panel .huda-eyebrow {
   margin-bottom: 8px;
+}
+
+.row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  padding: 8px 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.row-main ion-label {
+  min-width: 0;
+}
+
+.row-main h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.row-main:hover h2 {
+  color: var(--brand-strong);
+}
+
+.source-icon {
+  margin-inline-end: 4px;
+  font-size: 18px;
+}
+
+.row-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 4px 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.row-more ion-icon {
+  font-size: 18px;
+}
+
+.row-more:hover {
+  background: var(--ink-50);
+  color: var(--text-strong);
 }

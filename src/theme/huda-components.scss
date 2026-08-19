@@ -265,6 +265,10 @@ ion-card.huda-card.lift:hover {
 ion-input.huda-input,
 ion-textarea.huda-input,
 ion-select.huda-input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
   --padding-start: 14px;
   --padding-end: 14px;
   --padding-top: 11px;

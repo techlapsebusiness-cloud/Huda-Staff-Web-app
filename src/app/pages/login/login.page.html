@@ -5,61 +5,40 @@
       <h1>HUDA Staff</h1>
       <p class="sub">Sign in to your clinic front desk</p>
 
-      <ion-segment [(ngModel)]="mode" class="huda-segment auth-segment">
-        <ion-segment-button value="email">
-          <ion-label>Email</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="clinic">
-          <ion-label>Clinic login</ion-label>
-        </ion-segment-button>
-      </ion-segment>
-
       <form (ngSubmit)="submit()">
-        @if (mode === 'email') {
-          <label class="huda-field-label">Email</label>
+        <div class="field">
+          <label class="huda-field-label" for="staff-email">Email</label>
           <ion-input
             class="huda-input"
             fill="outline"
             type="email"
+            inputmode="email"
             [(ngModel)]="email"
             name="email"
+            id="staff-email"
             autocomplete="email"
             required
           ></ion-input>
-        } @else {
-          <label class="huda-field-label">Clinic ID</label>
+        </div>
+        <div class="field">
+          <label class="huda-field-label" for="staff-password">Password</label>
           <ion-input
             class="huda-input"
             fill="outline"
-            [(ngModel)]="clinicSlug"
-            name="clinicSlug"
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            id="staff-password"
+            autocomplete="current-password"
             required
           ></ion-input>
-          <label class="huda-field-label">Username</label>
-          <ion-input
-            class="huda-input"
-            fill="outline"
-            [(ngModel)]="username"
-            name="username"
-            required
-          ></ion-input>
-        }
-        <label class="huda-field-label">Password</label>
-        <ion-input
-          class="huda-input"
-          fill="outline"
-          type="password"
-          [(ngModel)]="password"
-          name="password"
-          autocomplete="current-password"
-          required
-        ></ion-input>
+        </div>
 
         <ion-button
           expand="block"
           type="submit"
           class="huda-btn-primary"
-          [disabled]="loading || !password"
+          [disabled]="loading || !email.trim() || !password"
         >
           @if (loading) {
             <ion-spinner name="crescent"></ion-spinner>

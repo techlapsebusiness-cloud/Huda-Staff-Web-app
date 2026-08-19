@@ -14,10 +14,7 @@ import { AuthService } from '../../core/auth.service';
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage {
-  mode: 'email' | 'clinic' = 'email';
   email = '';
-  clinicSlug = '';
-  username = '';
   password = '';
   loading = false;
 
@@ -31,15 +28,10 @@ export class LoginPage {
     if (this.loading) return;
     this.loading = true;
     try {
-      const payload =
-        this.mode === 'email'
-          ? { email: this.email.trim(), password: this.password }
-          : {
-              clinicSlug: this.clinicSlug.trim(),
-              username: this.username.trim(),
-              password: this.password,
-            };
-      await this.auth.login(payload);
+      await this.auth.login({
+        email: this.email.trim(),
+        password: this.password,
+      });
       this.router.navigateByUrl('/home');
     } catch (e) {
       const err = e as HttpErrorResponse;

@@ -18,8 +18,7 @@ npm start        # ionic/ng serve on http://localhost:8100
 
 The dev API base URL is `http://localhost:3333/api/v1` (see `src/environments/environment.ts`).
 
-Sign in with a staff/billing/admin membership — either email + password, or
-clinic ID + username + password for username-based staff accounts.
+Sign in with a staff/billing/admin membership using email + password.
 
 ## Production build (static web deploy)
 

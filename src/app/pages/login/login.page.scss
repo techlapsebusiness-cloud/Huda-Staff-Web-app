@@ -50,14 +50,54 @@
   font-size: 14px;
 }
 
-.auth-segment {
-  margin-bottom: 20px;
-}
-
 .auth-card form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   text-align: left;
 }
 
-.auth-card .huda-btn-primary {
-  margin-top: 8px;
+.field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.field .huda-field-label {
+  margin-bottom: 7px;
+}
+
+.field ion-input.huda-input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+  align-self: stretch;
+}
+
+.field ion-input.huda-input::part(native) {
+  width: 100%;
+  min-height: 48px;
+}
+
+.auth-card ion-button.huda-btn-primary {
+  display: block;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin: 4px 0 0;
+  margin-inline: 0;
+  --height: 48px;
+  --border-radius: var(--radius-input);
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 14px;
+  --padding-end: 14px;
+}
+
+.auth-card ion-button.huda-btn-primary::part(native) {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-input);
 }

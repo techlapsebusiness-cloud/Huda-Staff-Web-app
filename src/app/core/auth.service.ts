@@ -39,7 +39,7 @@ export class AuthService {
     return Boolean(perms[key]);
   }
 
-  async login(payload: { email?: string; clinicSlug?: string; username?: string; password: string }): Promise<void> {
+  async login(payload: { email: string; password: string }): Promise<void> {
     const res = await firstValueFrom(
       this.http.post<{ data: LoginResponse }>(`${environment.apiBaseUrl}/auth/login`, payload)
     );

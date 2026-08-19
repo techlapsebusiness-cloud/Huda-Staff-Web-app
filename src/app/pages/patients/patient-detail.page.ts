@@ -85,10 +85,13 @@ export class PatientDetailPage implements OnInit {
     if (!file || this.uploading) return;
     this.uploading = true;
     try {
+      const patientId = this.patient?.id || this.patientId;
       const form = new FormData();
-      form.append('file', file, file.name);
-      form.append('patientId', this.patientId);
+      // Text fields must precede the file: multer reads patientId in destination()
+      // before the file stream starts.
+      form.append('patientId', patientId);
       form.append('type', this.docType);
+      form.append('file', file, file.name);
       await firstValueFrom(this.api.postForm('/documents/upload', form));
       await this.showToast('Document uploaded.', 'success');
       await this.load();

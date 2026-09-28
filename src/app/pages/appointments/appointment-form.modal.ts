@@ -89,6 +89,7 @@ interface Slot {
                   label="Date"
                   labelPlacement="stacked"
                   type="date"
+                  [min]="minDate"
                   [(ngModel)]="date"
                   (ionChange)="loadSlots()"
                 ></ion-input>
@@ -122,7 +123,7 @@ interface Slot {
               <ion-spinner class="ion-margin"></ion-spinner>
             } @else if (slots.length === 0) {
               <ion-note class="ion-padding">
-                No free slots from business hours for this day — pick a manual time below.
+                No upcoming slots for this day. You can enter a later time today, or pick another date.
               </ion-note>
               <ion-item>
                 <ion-input
@@ -132,6 +133,11 @@ interface Slot {
                   [(ngModel)]="manualTime"
                 ></ion-input>
               </ion-item>
+              @if (manualTime && isPastSlot(date, manualTime)) {
+                <ion-note color="danger" class="ion-padding">
+                  That time has already passed.
+                </ion-note>
+              }
             } @else {
               <ion-grid>
                 <ion-row>
@@ -250,9 +256,24 @@ export class AppointmentFormModal implements OnInit {
     }
   }
 
+  get minDate(): string {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
+  }
+
+  isPastSlot(date: string, time: string): boolean {
+    const [y, mo, da] = date.split('-').map(Number);
+    const [h, mi] = time.split(':').map(Number);
+    if (!y || !mo || !da || Number.isNaN(h) || Number.isNaN(mi)) return false;
+    return new Date(y, mo - 1, da, h, mi, 0, 0).getTime() < Date.now();
+  }
+
   canSave(): boolean {
     const hasPatient = this.appointment ? true : Boolean(this.selectedPatient);
-    const hasTime = Boolean(this.startTime || this.manualTime);
+    const time = this.startTime || this.manualTime;
+    const hasTime = Boolean(time) && !this.isPastSlot(this.date, time);
     return hasPatient && Boolean(this.providerId) && Boolean(this.reason.trim()) && hasTime;
   }
 

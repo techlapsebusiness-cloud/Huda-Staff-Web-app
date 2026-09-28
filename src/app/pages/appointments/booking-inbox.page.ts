@@ -72,10 +72,10 @@ export class BookingInboxPage implements OnInit {
           { status: 'confirmed' }
         )
       );
-      // Best-effort confirmation message; messaging backend may not be configured.
+      let notifyNote = '';
       try {
-        await firstValueFrom(
-          this.api.post('/messages/send', {
+        const sent = await firstValueFrom(
+          this.api.post<{ data: { status?: string } }>('/messages/send', {
             patientId: appt.patientId,
             templateKey: 'appointment_confirmed',
             variables: {
@@ -86,15 +86,18 @@ export class BookingInboxPage implements OnInit {
             },
           })
         );
+        if (sent.data?.status !== 'sent') {
+          notifyNote = ' WhatsApp is not configured; the patient was not notified.';
+        }
       } catch {
-        // Silent: confirmation itself succeeded.
+        notifyNote = ' The confirmation message was not delivered.';
       }
       if (res.data.qrToken) {
         this.qrFor = appt.id;
         this.qrValue = res.data.qrToken;
       }
       const t = await this.toast.create({
-        message: `Confirmed #${appt.tokenNumber} ${appt.patientName}.`,
+        message: `Confirmed #${appt.tokenNumber} ${appt.patientName}.${notifyNote}`,
         duration: 2500,
         color: 'success',
       });

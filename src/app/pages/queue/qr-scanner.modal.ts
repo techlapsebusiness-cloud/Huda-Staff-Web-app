@@ -118,6 +118,11 @@ export class QrScannerModal implements AfterViewInit, OnDestroy {
   constructor(private modal: ModalController) {}
 
   async ngAfterViewInit(): Promise<void> {
+    if (!window.isSecureContext) {
+      this.error =
+        'Camera needs HTTPS or localhost. Open the staff app on a secure address to scan.';
+      return;
+    }
     const video = this.video?.nativeElement;
     if (!video) return;
     try {
@@ -172,6 +177,9 @@ export class QrScannerModal implements AfterViewInit, OnDestroy {
             await this.accept(hit.rawValue.trim());
             return;
           }
+          if (codes.length) {
+            this.error = 'That code is not an appointment QR.';
+          }
         }
       } catch {
         // Keep scanning; a dropped frame is not fatal.
@@ -199,7 +207,9 @@ export class QrScannerModal implements AfterViewInit, OnDestroy {
       video,
       (result) => {
         const text = (result?.getText?.() ?? '').trim();
+        if (!text) return;
         if (this.isCheckInPayload(text)) void this.accept(text);
+        else this.error = 'That code is not an appointment QR.';
       }
     );
   }

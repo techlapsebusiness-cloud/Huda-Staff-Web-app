@@ -124,17 +124,24 @@ export class MessagesPage implements OnInit {
     if (!this.canSubmit()) return;
     this.sending = true;
     try {
-      await firstValueFrom(
-        this.api.post('/messages/send', {
+      const res = await firstValueFrom(
+        this.api.post<{ data: { status?: string; error?: string } }>('/messages/send', {
           patientId: this.selectedPatient!.id,
           templateKey: this.selectedTemplateKey,
           variables: this.variables,
         })
       );
+      const status = res.data?.status;
+      const failed = status !== 'sent';
       const t = await this.toast.create({
-        message: `Message sent to ${this.selectedPatient!.name}.`,
-        duration: 2500,
-        color: 'success',
+        message:
+          status === 'sent'
+            ? `Message sent to ${this.selectedPatient!.name}.`
+            : status === 'not_delivered'
+              ? 'WhatsApp is not configured; the patient was not notified.'
+              : res.data?.error || 'The message was not delivered.',
+        duration: 3500,
+        color: failed ? 'warning' : 'success',
       });
       await t.present();
       this.selectedPatient = null;

@@ -14,7 +14,7 @@ import { HudaPageHeaderComponent } from '../../shared/ui';
   styleUrls: ['./settings.page.scss'],
 })
 export class SettingsPage {
-  readonly appVersion = '1.0.0';
+  readonly appVersion = environment.appVersion;
   readonly apiBaseUrl = environment.apiBaseUrl;
 
   constructor(public auth: AuthService, private router: Router) {}

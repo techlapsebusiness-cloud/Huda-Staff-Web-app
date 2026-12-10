@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { NotificationsService } from './core/notifications.service';
 import { PERMISSIONS } from './core/models';
+import { environment } from '../environments/environment';
 
 interface MenuEntry {
   title: string;
@@ -33,6 +34,7 @@ const ALL_PAGES: MenuEntry[] = [
   standalone: false,
 })
 export class AppComponent {
+  readonly appVersion = environment.appVersion;
   readonly loggedIn = computed(() => this.auth.session() !== null);
   readonly clinicName = computed(() => this.auth.session()?.clinic.name ?? '');
   readonly memberName = computed(() => this.auth.session()?.user.name ?? '');

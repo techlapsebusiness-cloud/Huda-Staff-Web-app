@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { IonicModule, ToastController } from '@ionic/angular';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -14,6 +15,7 @@ import { AuthService } from '../../core/auth.service';
   styleUrls: ['./login.page.scss'],
 })
 export class LoginPage {
+  readonly appVersion = environment.appVersion;
   email = '';
   password = '';
   loading = false;
